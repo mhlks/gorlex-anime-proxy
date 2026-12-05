@@ -1,0 +1,92 @@
+# ==========================================
+# Gorlex Anime Proxy — Application & Branding Config
+# ==========================================
+
+[branding]
+name = "gorlex-anime-proxy"
+short_name = "GORLEX"
+tagline = "Умный прокси-навигатор с прямым стримингом от первоисточника"
+tagline_en = "Smart anime proxy with direct-to-origin streaming"
+logo_text = "✦"
+footer_note = "Видеопоток идет напрямую: Клиент → Сервер первоисточника"
+footer_note_en = "Direct video stream: Client → Origin Server"
+default_language = "ru"
+
+[theme]
+background = "#4D3443"
+foreground = "#F2E6EA"
+accent = "#C98A9A"
+surface = "#3F2936"
+surface_elevated = "#5A3D4F"
+border = "#704E63"
+
+[ranking]
+# Weights used to score and automatically select the optimal source for the client
+weight_ping = 0.35
+weight_quality = 0.30
+weight_episodes = 0.25
+weight_dub_match = 0.10
+ping_timeout_ms = 5500
+cache_ttl_seconds = 180
+
+[providers.aniliberty]
+enabled = true
+display_name = "AniLiberty (AniLibria)"
+base_url = "https://aniliberty.top/api/v1"
+cdn_probe_url = "https://aniliberty.top/favicon.ico"
+language = "ru"
+stream_type = "hls"
+priority = 100
+
+[providers.yummyanime]
+enabled = true
+display_name = "YummyAnime (Мультиплеер)"
+base_url = "https://api.yani.tv"
+cdn_probe_url = "https://api.yani.tv/anime?limit=1"
+language = "ru"
+stream_type = "iframe"
+priority = 95
+
+[providers.kodik]
+enabled = true
+display_name = "Kodik"
+base_url = "https://kodik-api.com"
+cdn_probe_url = "https://kodik.info/favicon.ico"
+language = "ru"
+stream_type = "iframe"
+priority = 90
+requires_token = true
+
+[providers.allanime]
+enabled = false
+display_name = "AllAnime (EN)"
+base_url = "https://api.allanime.day/api"
+cdn_probe_url = "https://allanime.day/favicon.ico"
+language = "en"
+stream_type = "hls"
+priority = 75
+
+[providers.shikimori]
+enabled = true
+display_name = "Shikimori (Metadata)"
+base_url = "https://shikimori.one/api"
+cdn_probe_url = "https://shikimori.one/favicon.ico"
+language = "ru"
+priority = 80
+
+[providers.jikan]
+enabled = true
+display_name = "Jikan / MAL (Metadata)"
+base_url = "https://api.jikan.moe/v4"
+cdn_probe_url = "https://api.jikan.moe/v4"
+language = "en"
+priority = 70
+
+[providers.demo]
+enabled = true
+display_name = "Demo Mirror (Local HLS/MP4)"
+base_url = "local://demo"
+cdn_probe_url = "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
+language = "ru"
+stream_type = "hls"
+priority = 40

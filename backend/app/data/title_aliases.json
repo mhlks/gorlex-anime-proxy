@@ -1,0 +1,33 @@
+{
+  "title_groups": [
+    ["провожающая в последний путь фрирен", "фрирен провожающая в последний путь", "sousou no frieren", "frieren beyond journeys end"],
+    ["киберпанк бегущие по краю", "cyberpunk edgerunners"],
+    ["поднятие уровня в одиночку", "соло левелинг", "ore dake level up na ken", "solo leveling"],
+    ["атака титанов", "вторжение гигантов", "shingeki no kyojin", "attack on titan"],
+    ["магическая битва", "jujutsu kaisen"],
+    ["врата штейна", "steins gate"],
+    ["клинок рассекающий демонов", "истребитель демонов", "kimetsu no yaiba", "demon slayer"],
+    ["человек бензопила", "chainsaw man"],
+    ["ван пис", "большой куш", "one piece"],
+    ["наруто", "naruto"],
+    ["блич", "bleach"],
+    ["тетрадь смерти", "death note"],
+    ["стальной алхимик", "fullmetal alchemist"],
+    ["код гиас", "code geass"],
+    ["ре зеро", "жизнь с нуля в альтернативном мире", "re zero"]
+  ],
+  "fallback_genres": [
+    {"id": "action", "title": "Экшен", "yani_id": 14, "group_id": -2, "group_title": "Классические"},
+    {"id": "adventure", "title": "Приключения", "yani_id": 16, "group_id": -2, "group_title": "Классические"},
+    {"id": "fantasy", "title": "Фэнтези", "yani_id": 23, "group_id": -2, "group_title": "Классические"},
+    {"id": "comedy", "title": "Комедия", "yani_id": 19, "group_id": -2, "group_title": "Классические"},
+    {"id": "drama", "title": "Драма", "yani_id": 18, "group_id": -2, "group_title": "Классические"},
+    {"id": "romance", "title": "Романтика", "yani_id": 21, "group_id": -2, "group_title": "Классические"},
+    {"id": "sci-fi", "title": "Фантастика", "yani_id": 22, "group_id": -2, "group_title": "Классические"},
+    {"id": "thriller", "title": "Триллер", "yani_id": 47, "group_id": -2, "group_title": "Классические"},
+    {"id": "supernatural", "title": "Мистика", "yani_id": 20, "group_id": -2, "group_title": "Классические"},
+    {"id": "shonen", "title": "Сёнен", "yani_id": 8, "group_id": -1, "group_title": "Японские"},
+    {"id": "seinen", "title": "Сэйнэн", "yani_id": 10, "group_id": -1, "group_title": "Японские"},
+    {"id": "isekai", "title": "Исэкай", "yani_id": 58, "group_id": -3, "group_title": "Другие жанры"}
+  ]
+}

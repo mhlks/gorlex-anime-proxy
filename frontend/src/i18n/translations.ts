@@ -1,0 +1,188 @@
+export type UiLang = "ru" | "en";
+
+export const TRANSLATIONS = {
+  ru: {
+    githubRepo: "Гитхаб репозиторий",
+    directRoutePill: "Клиент → Первоисточник",
+    directRouteTitle: "Видеопоток идёт напрямую с CDN первоисточника в браузер",
+    refreshPing: "Обновить пинг",
+    probingPing: "Замер пинга...",
+    clientTag: "клиент",
+    proxyTag: "прокси",
+    heroTitle: "Поиск аниме с авто-выбором быстрого сервера",
+    heroSubtitle:
+      "Прокси парсит метаданные, серии, озвучки и качество с источников, а плеер подключается напрямую к выбранному серверу с минимальным пингом до вашего браузера.",
+    searchPlaceholder: "Поиск аниме по названию...",
+    clearSearch: "Очистить поиск",
+    searchBtn: "Найти стримы",
+    searchingBtn: "Ищем...",
+    genresLabel: "Жанры:",
+    allGenres: "Все жанры",
+    filtersCount: "Фильтры",
+    clearAllFilters: "Сбросить все фильтры",
+    genreModeAll: "Жанры: Все сразу (И)",
+    genreModeAny: "Жанры: Любой из (ИЛИ)",
+    anyVoice: "Любая озвучка",
+    voicePrefix: "Озвучка",
+    anyQuality: "Любое качество",
+    fromQuality: "От",
+    popularTitle: "Популярное",
+    searchResultsPrefix: "Результаты по запросу",
+    genresPrefix: "Жанры",
+    searchLabel: "Поиск",
+    searchingTitles: "Ищем тайтлы...",
+    titlesUnit: "тайтлов",
+    emptyResults:
+      "По вашему запросу ничего не найдено. Попробуйте изменить название или выбрать другой жанр.",
+    loadingMore: "Подгружаем ещё тайтлы...",
+    scrollHint: "Листайте вниз для загрузки следующих тайтлов",
+    serverSingular: "сервер",
+    serverPlural: "сервера",
+    epShort: "сер.",
+    watch: "Смотреть",
+    openLabel: "Открыть",
+    voicesShort: "озв.",
+    backToResults: "Назад к результатам поиска",
+    backToSearch: "Назад к поиску",
+    loadingDetails: "Парсим серии, озвучки и измеряем пинг до серверов...",
+    notFound: "Тайтл не найден",
+    autoPickPrefix: "Автоподбор прокси",
+    directPath: "Прямой путь:",
+    clientWord: "Клиент",
+    originLink: "Первоисточник",
+    episodeWord: "Серия",
+    voiceInPlayer: "Озвучка",
+    subtitlesSuffix: "(субтитры)",
+    skipOpening: "Пропустить опенинг",
+    skipEnding: "Пропустить эндинг",
+    selectServerHint:
+      "Выберите доступный стриминговый сервер ниже для прямого воспроизведения.",
+    allStreamingsTitle: "Все стриминги и зеркала",
+    allStreamingsSubtitle:
+      "Сравнение пинга от вашего браузера до сервера, серий, озвучек и качества",
+    recalcPing: "Пересчитать пинг и выбрать лучший",
+    colProvider: "Стриминг / Провайдер",
+    colPing: "Пинг до клиента",
+    colEpisodes: "Серии",
+    colVoice: "Озвучка",
+    colQuality: "Качество",
+    colPlayer: "Плеер",
+    bestChoice: "Лучший выбор",
+    activeBtn: "Активен",
+    allGenresTitle: "Все жанры",
+    allGenresSubtitle:
+      "Можно выбрать несколько жанров сразу — результаты обновятся автоматически",
+    showSelected: "Показать",
+    backToCatalog: "К каталогу",
+    matchAll: "Совпадение: Все сразу (И)",
+    matchAny: "Совпадение: Любой из (ИЛИ)",
+    resetBtn: "Сбросить",
+    filterGenresPlaceholder: "Фильтр по жанрам...",
+    noGenresFound: "Жанры по фильтру не найдены.",
+    seasonsTitle: "Сезоны и части",
+    seasonWord: "Сезон",
+  },
+  en: {
+    githubRepo: "GitHub repository",
+    directRoutePill: "Client → Origin Server",
+    directRouteTitle: "Video stream goes directly from the origin CDN to your browser",
+    refreshPing: "Refresh ping",
+    probingPing: "Measuring ping...",
+    clientTag: "client",
+    proxyTag: "proxy",
+    heroTitle: "Anime search with automatic fastest server selection",
+    heroSubtitle:
+      "The proxy parses metadata, episodes, dubs, and quality from sources while the player connects directly to the origin server with the lowest latency to your browser.",
+    searchPlaceholder: "Search anime by title...",
+    clearSearch: "Clear search",
+    searchBtn: "Find streams",
+    searchingBtn: "Searching...",
+    genresLabel: "Genres:",
+    allGenres: "All genres",
+    filtersCount: "Filters",
+    clearAllFilters: "Clear all filters",
+    genreModeAll: "Genres: Match all (AND)",
+    genreModeAny: "Genres: Match any (OR)",
+    anyVoice: "Any voiceover",
+    voicePrefix: "Voice",
+    anyQuality: "Any quality",
+    fromQuality: "Min",
+    popularTitle: "Popular",
+    searchResultsPrefix: "Results for",
+    genresPrefix: "Genres",
+    searchLabel: "Search",
+    searchingTitles: "Searching titles...",
+    titlesUnit: "titles",
+    emptyResults:
+      "Nothing found for your query. Try another title or adjust selected genres.",
+    loadingMore: "Loading more titles...",
+    scrollHint: "Scroll down to load more titles",
+    serverSingular: "server",
+    serverPlural: "servers",
+    epShort: "ep.",
+    watch: "Watch",
+    openLabel: "Open",
+    voicesShort: "dubs",
+    backToResults: "Back to search results",
+    backToSearch: "Back to search",
+    loadingDetails: "Parsing episodes, dubs, and measuring latency to servers...",
+    notFound: "Title not found",
+    autoPickPrefix: "Auto-selected",
+    directPath: "Direct route:",
+    clientWord: "Client",
+    originLink: "Origin source",
+    episodeWord: "Episode",
+    voiceInPlayer: "Voice",
+    subtitlesSuffix: "(subtitles)",
+    skipOpening: "Skip opening",
+    skipEnding: "Skip ending",
+    selectServerHint:
+      "Select an available streaming server below for direct playback.",
+    allStreamingsTitle: "All streams & mirrors",
+    allStreamingsSubtitle:
+      "Comparing ping from your browser to each server, episodes, dubs, and quality",
+    recalcPing: "Re-measure ping & pick best",
+    colProvider: "Stream / Provider",
+    colPing: "Client Ping",
+    colEpisodes: "Episodes",
+    colVoice: "Voiceover",
+    colQuality: "Quality",
+    colPlayer: "Player",
+    bestChoice: "Best match",
+    activeBtn: "Active",
+    allGenresTitle: "All genres",
+    allGenresSubtitle:
+      "Select multiple genres at once — results update automatically",
+    showSelected: "Show",
+    backToCatalog: "Back to catalog",
+    matchAll: "Match: All (AND)",
+    matchAny: "Match: Any (OR)",
+    resetBtn: "Reset",
+    filterGenresPlaceholder: "Filter genres...",
+    noGenresFound: "No matching genres found.",
+    seasonsTitle: "Seasons & parts",
+    seasonWord: "Season",
+  },
+} as const;
+
+export function pickTitle(
+  item: { title: string; title_en?: string | null; title_orig?: string | null },
+  lang: UiLang
+): { primary: string; secondary?: string | null } {
+  if (lang === "en") {
+    const primary = item.title_en || item.title_orig || item.title;
+    const secondary = primary !== item.title ? item.title : item.title_orig;
+    return { primary, secondary };
+  }
+  return { primary: item.title, secondary: item.title_orig || item.title_en };
+}
+
+export function pickDescription(
+  item: { description?: string | null; description_en?: string | null },
+  lang: UiLang
+): string | null | undefined {
+  if (lang === "en") {
+    return item.description_en || item.description;
+  }
+  return item.description || item.description_en;
+}

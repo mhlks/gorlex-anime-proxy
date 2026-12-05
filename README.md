@@ -37,4 +37,4 @@ cp .env.example .env
 # При необходимости добавьте KODIK_API_TOKEN и отредактируйте config.toml
 docker compose up -d --build
 ```
-После запуска приложение доступно на `http://<host>:8000` (и для маршрутизации через Traefik).
+После запуска приложение доступно на `http://<host>:8000` (и для маршрутизации через Reverse proxy).

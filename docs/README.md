@@ -9,7 +9,7 @@
 1. **[Архитектура и принципы работы](ARCHITECTURE.md)**
    - Общая схема взаимодействия (браузер, FastAPI, провайдеры, CDN первоисточников)
    - Конфигурация (`config.toml`, `.env`), брендирование, тема и favicon
-   - Деплой в Docker под внешний Traefik и локальный запуск (`start_dev.bat`)
+   - Деплой в Docker под внешний reverse-proxy и локальный запуск (`start_dev.bat`)
 2. **[Взаимодействие UI ↔ API](API_AND_UI.md)**
    - Контракты всех эндпоинтов `/api/*`
    - Гибридный замер пинга (`measureBrowserRtt` + `PingService`) и формула ранжирования (`rank_offers`)

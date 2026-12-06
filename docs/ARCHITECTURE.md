@@ -91,10 +91,11 @@ gorlex-proxy-anime/
 - Запускает `uvicorn app.main:app --reload` на `127.0.0.1:8000` в отдельном окне с консольными логами и `vite` на `localhost:5173` (проксирует `/api` на `:8000`).
 - **Важно:** `start_dev.bat` должен храниться строго в кодировке ASCII с переводами строк `CRLF` (`\r\n`).
 
-### Продакшен Docker (под внешний Traefik)
+### Продакшен Docker (под внешний reverse-proxy)
 - Используется единый multi-stage `Dockerfile`:
   - Stage 1 (`node:22-alpine`): собирает `frontend/dist` через `npm run build`.
   - Stage 2 (`python:3.12-slim`): устанавливает `backend/requirements.txt`, копирует `backend/app`, `config.toml` и `frontend/dist`, запускает `uvicorn` на порту `8000` с `--proxy-headers --forwarded-allow-ips *`.
 - FastAPI (`backend/app/main.py`) сам раздаёт `/assets/*` и SPA-фоллбэк `index.html`, если `frontend/dist` существует на диске.
-- Встроенного Nginx в контейнере нет: внешний Traefik на хосте маршрутизирует трафик напрямую на порт `8000` контейнера `gorlex-anime-proxy`.
+- Встроенного reverse-proxy в контейнере нет: предполагается, что на хосте перед приложением стоит внешний reverse-proxy (HTTPS/терминация TLS, доменная маршрутизация), который пробрасывает трафик на порт `8000` контейнера `gorlex-anime-proxy`.
+- Флаг `--proxy-headers --forwarded-allow-ips *` у `uvicorn` позволяет FastAPI корректно учитывать `X-Forwarded-*` заголовки от внешнего reverse-proxy.
 - В `docker-compose.yml` принудительно задано `ENABLE_DEMO_PROVIDER=false` и `APP_ENV=production`.

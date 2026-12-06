@@ -1,10 +1,11 @@
 import { Grid, Search, X } from "lucide-react";
-import type { FormEvent } from "react";
+import type { CSSProperties, FormEvent } from "react";
 import { TRANSLATIONS, type UiLang } from "../i18n/translations";
-import type { GenreItem } from "../types/anime";
+import type { GenreItem, SeasonalTheme } from "../types/anime";
 
 interface SearchBarProps {
   lang: UiLang;
+  season: SeasonalTheme;
   query: string;
   onQueryChange: (val: string) => void;
   onSubmit: (q?: string) => void;
@@ -33,8 +34,21 @@ const POPULAR_VOICES = [
   "Subtitles (EN)",
 ];
 
+// Deterministic snowflake particles so renders are stable and silky smooth
+const SNOWFLAKES = Array.from({ length: 28 }, (_, idx) => {
+  const left = ((idx * 37 + 11) % 96) + 2;
+  const size = 2.5 + ((idx * 17) % 4);
+  const duration = 5.5 + ((idx * 13) % 6);
+  const delay = -((idx * 1.35) % 10);
+  const drift = ((idx % 2 === 0 ? 1 : -1) * (8 + ((idx * 7) % 14)));
+  const opacity = 0.28 + ((idx * 19) % 45) / 100;
+  const isCrystal = idx % 5 === 0;
+  return { id: idx, left, size, duration, delay, drift, opacity, isCrystal };
+});
+
 export function SearchBar({
   lang,
+  season,
   query,
   onQueryChange,
   onSubmit,
@@ -53,6 +67,7 @@ export function SearchBar({
   onOpenAllGenres,
 }: SearchBarProps) {
   const t = TRANSLATIONS[lang];
+  const isWinter = season === "winter";
 
   const handleForm = (e: FormEvent) => {
     e.preventDefault();
@@ -65,16 +80,57 @@ export function SearchBar({
     (minQuality !== null ? 1 : 0);
 
   return (
-    <section className="search-hero">
-      <div className="hero-top">
+    <section className={`search-hero ${isWinter ? "winter-snow-hero" : ""}`}>
+      {isWinter && (
+        <>
+          <div className="hero-snowfall" aria-hidden="true">
+            {SNOWFLAKES.map((flake) => (
+              <span
+                key={flake.id}
+                className={`snow-particle ${flake.isCrystal ? "crystal" : ""}`}
+                style={
+                  {
+                    left: `${flake.left}%`,
+                    width: flake.isCrystal ? "auto" : `${flake.size}px`,
+                    height: flake.isCrystal ? "auto" : `${flake.size}px`,
+                    fontSize: flake.isCrystal ? `${flake.size + 5}px` : undefined,
+                    animationDuration: `${flake.duration}s`,
+                    animationDelay: `${flake.delay}s`,
+                    opacity: flake.opacity,
+                    "--drift": `${flake.drift}px`,
+                  } as CSSProperties
+                }
+              >
+                {flake.isCrystal ? "❄" : ""}
+              </span>
+            ))}
+          </div>
+
+          <div className="winter-frost-corners" aria-hidden="true" />
+
+          <div className="winter-snow-cap" aria-hidden="true">
+            <svg viewBox="0 0 1000 18" preserveAspectRatio="none" className="snow-cap-svg">
+              <path
+                d="M0,0 L1000,0 L1000,7 C950,14 910,4 855,9 C800,15 745,5 690,10 C635,16 580,4 520,9 C460,14 405,4 345,10 C285,15 225,5 170,9 C110,14 55,5 0,8 Z"
+                fill="rgba(242, 230, 234, 0.86)"
+              />
+            </svg>
+          </div>
+        </>
+      )}
+
+      <div className="hero-top hero-content-layer">
         <div>
           <h1 className="hero-title">{t.heroTitle}</h1>
           <p className="hero-subtitle">{t.heroSubtitle}</p>
         </div>
       </div>
 
-      <form className="search-form" onSubmit={handleForm}>
-        <div className="search-input-wrap">
+      <form className="search-form hero-content-layer" onSubmit={handleForm}>
+        <div className={`search-input-wrap ${isWinter ? "winter-snow-input" : ""}`}>
+          {isWinter && (
+            <span className="input-snow-ledge" aria-hidden="true" />
+          )}
           <Search size={18} className="search-icon" />
           <input
             type="text"
@@ -111,7 +167,7 @@ export function SearchBar({
         </button>
       </form>
 
-      <div className="quick-row">
+      <div className="quick-row hero-content-layer">
         <div className="quick-chips">
           <span style={{ fontSize: 12, color: "var(--muted)" }}>
             {t.genresLabel}

@@ -81,6 +81,7 @@ export const TRANSLATIONS = {
     noGenresFound: "Жанры по фильтру не найдены.",
     seasonsTitle: "Сезоны и части",
     seasonWord: "Сезон",
+    qualityInPlayer: "Качество: внутри плеера",
   },
   en: {
     githubRepo: "GitHub repository",
@@ -162,6 +163,7 @@ export const TRANSLATIONS = {
     noGenresFound: "No matching genres found.",
     seasonsTitle: "Seasons & parts",
     seasonWord: "Season",
+    qualityInPlayer: "Quality: in-player",
   },
 } as const;
 

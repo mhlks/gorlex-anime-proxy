@@ -358,6 +358,8 @@ a:hover {
 
 /* Search Hero */
 .search-hero {
+  position: relative;
+  overflow: hidden;
   background: linear-gradient(145deg, rgba(90, 61, 79, 0.65), rgba(63, 41, 54, 0.78));
   border: 1px solid rgba(242, 230, 234, 0.14);
   border-radius: 24px;
@@ -365,6 +367,189 @@ a:hover {
   box-shadow: 0 22px 50px rgba(20, 10, 16, 0.35);
   margin-bottom: 28px;
   backdrop-filter: blur(16px);
+}
+
+/* Winter seasonal styling (top garland, snow on search box) */
+.winter-garland {
+  position: relative;
+  width: 100%;
+  height: 18px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.garland-wire {
+  width: 100%;
+  height: 18px;
+  display: block;
+}
+
+.garland-bulbs {
+  position: absolute;
+  inset: 0 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding-top: 4px;
+}
+
+.garland-bulb {
+  width: 7px;
+  height: 10px;
+  border-radius: 50% 50% 60% 60%;
+  animation: garlandTwinkle 2.4s infinite ease-in-out;
+}
+
+.garland-bulb:nth-child(odd) {
+  margin-top: 3px;
+}
+
+.garland-bulb.bulb-0 {
+  background: #F2E6EA;
+  box-shadow: 0 0 8px rgba(242, 230, 234, 0.75);
+}
+.garland-bulb.bulb-1 {
+  background: #C98A9A;
+  box-shadow: 0 0 9px rgba(201, 138, 154, 0.85);
+}
+.garland-bulb.bulb-2 {
+  background: #F4C97A;
+  box-shadow: 0 0 9px rgba(244, 201, 122, 0.75);
+}
+.garland-bulb.bulb-3 {
+  background: #8BE0B0;
+  box-shadow: 0 0 8px rgba(139, 224, 176, 0.7);
+}
+
+@keyframes garlandTwinkle {
+  0%, 100% { opacity: 0.48; transform: scale(0.92); }
+  50% { opacity: 1; transform: scale(1.1); }
+}
+
+.winter-snow-hero {
+  border-color: rgba(242, 230, 234, 0.28);
+  border-top-color: rgba(242, 230, 234, 0.58);
+  box-shadow:
+    0 22px 50px rgba(20, 10, 16, 0.35),
+    inset 0 1px 22px rgba(242, 230, 234, 0.16),
+    inset 0 0 42px rgba(201, 138, 154, 0.08);
+}
+
+.hero-content-layer {
+  position: relative;
+  z-index: 2;
+}
+
+.hero-snowfall {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.snow-particle {
+  position: absolute;
+  top: -6%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(242, 230, 234, 0.6) 65%, transparent 100%);
+  box-shadow: 0 0 6px rgba(242, 230, 234, 0.55);
+  animation-name: heroSnowFall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: top, transform;
+}
+
+.snow-particle.crystal {
+  background: none;
+  box-shadow: none;
+  color: rgba(242, 230, 234, 0.85);
+  text-shadow: 0 0 8px rgba(242, 230, 234, 0.65);
+  line-height: 1;
+}
+
+@keyframes heroSnowFall {
+  0% {
+    top: -6%;
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    top: 50%;
+    transform: translate3d(var(--drift, 12px), 0, 0) rotate(140deg);
+  }
+  100% {
+    top: 106%;
+    transform: translate3d(calc(var(--drift, 12px) * -0.4), 0, 0) rotate(280deg);
+  }
+}
+
+.winter-frost-corners {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 210px 70px at 0% 0%, rgba(242, 230, 234, 0.2), transparent 72%),
+    radial-gradient(ellipse 210px 70px at 100% 0%, rgba(242, 230, 234, 0.2), transparent 72%),
+    radial-gradient(ellipse 140px 48px at 0% 100%, rgba(242, 230, 234, 0.1), transparent 75%),
+    radial-gradient(ellipse 140px 48px at 100% 100%, rgba(242, 230, 234, 0.1), transparent 75%);
+}
+
+.winter-snow-cap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 14px;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.snow-cap-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.winter-snow-input .search-input {
+  border-color: rgba(242, 230, 234, 0.28);
+  border-top: 2px solid rgba(242, 230, 234, 0.72);
+  box-shadow:
+    inset 0 4px 12px rgba(242, 230, 234, 0.18),
+    inset 0 0 14px rgba(242, 230, 234, 0.08),
+    0 0 18px rgba(242, 230, 234, 0.08);
+}
+
+.input-snow-ledge {
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 16px;
+  height: 3px;
+  border-radius: 0 0 999px 999px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(242, 230, 234, 0.7) 18%,
+    rgba(242, 230, 234, 0.92) 50%,
+    rgba(242, 230, 234, 0.65) 82%,
+    transparent
+  );
+  filter: blur(0.4px);
+  pointer-events: none;
+  z-index: 3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snow-particle,
+  .garland-bulb {
+    animation: none;
+  }
+}
+
+.quality-info-pill {
+  color: var(--muted);
+  border-style: dashed;
 }
 
 .hero-top {

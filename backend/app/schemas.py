@@ -4,7 +4,7 @@ from typing import Dict, List, Literal, Optional
 
 from pydantic import BaseModel, Field
 
-from app.config import BrandingConfig, ThemeConfig
+from app.config import BrandingConfig, SeasonalConfig, ThemeConfig
 
 
 StreamKind = Literal["hls", "mp4", "iframe"]
@@ -14,6 +14,7 @@ ServerStatus = Literal["online", "degraded", "offline", "requires_token"]
 class BrandingResponse(BaseModel):
     branding: BrandingConfig
     theme: ThemeConfig
+    seasonal: SeasonalConfig = Field(default_factory=SeasonalConfig)
 
 
 class QualityOption(BaseModel):

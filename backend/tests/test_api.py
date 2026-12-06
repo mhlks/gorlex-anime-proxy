@@ -84,6 +84,7 @@ def test_api_endpoints_with_demo_provider(monkeypatch):
         assert body["theme"]["background"] == "#4D3443"
         assert body["theme"]["foreground"] == "#F2E6EA"
         assert body["theme"]["accent"] == "#C98A9A"
+        assert body["seasonal"]["theme"] in {"none", "winter", "halloween", "summer"}
 
         r_search = client.get("/api/search", params={"q": "Frieren"})
         assert r_search.status_code == 200

@@ -22,3 +22,6 @@ frontend/.vite/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Local AI agent instructions (do not commit)
+AGENTS.md

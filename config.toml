@@ -20,6 +20,11 @@ surface = "#3F2936"
 surface_elevated = "#5A3D4F"
 border = "#704E63"
 
+[seasonal]
+enabled = true
+# Supported: "none", "winter", "halloween", "summer"
+theme = "winter"
+
 [ranking]
 # Weights used to score and automatically select the optimal source for the client
 weight_ping = 0.35

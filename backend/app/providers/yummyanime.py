@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import re
 from collections import defaultdict
 from typing import Any, Dict, List, Optional
 from urllib.parse import urlparse
@@ -9,7 +10,7 @@ import httpx
 
 from app.config import AppSettings
 from app.providers.base import BaseProvider, RawAnimeHit
-from app.schemas import EpisodeStream, QualityOption, StreamOffer, VoiceVariant
+from app.schemas import EpisodeStream, StreamOffer, VoiceVariant
 
 logger = logging.getLogger(__name__)
 
@@ -250,10 +251,7 @@ class YummyAnimeProvider(BaseProvider):
                         episode_number=ep_num,
                         title=f"Серия {ep_num}",
                         stream_type="iframe",
-                        qualities=[
-                            QualityOption(label="1080p", resolution=1080, url=iframe_url),
-                            QualityOption(label="720p", resolution=720, url=iframe_url),
-                        ],
+                        qualities=[],
                         default_url=iframe_url,
                         iframe_url=iframe_url,
                     )
@@ -273,6 +271,8 @@ class YummyAnimeProvider(BaseProvider):
             )
             max_eps = max((len(eps) for eps in voices_map.values()), default=0)
 
+            m_res = re.search(r"/(1080|720|480)p(?:[/?#]|$)", sample_iframe.lower())
+            max_res = int(m_res.group(1)) if m_res else 1080
             slug_player = "".join(ch.lower() if ch.isalnum() else "-" for ch in player_name).strip("-")
             offers.append(
                 StreamOffer(
@@ -288,8 +288,8 @@ class YummyAnimeProvider(BaseProvider):
                     available_episodes=sorted(all_ep_nums),
                     voices=voice_objs,
                     selected_voice=voice_objs[0].name,
-                    qualities=["1080p", "720p"],
-                    max_quality=1080,
+                    qualities=[f"до {max_res}p (в плеере)"],
+                    max_quality=max_res,
                     episodes_by_voice=dict(voices_map),
                 )
             )
@@ -348,7 +348,7 @@ class YummyAnimeProvider(BaseProvider):
             episodes_count=int(ep_count or 0),
             voices=[VoiceVariant(id="ya-loading", name="Все озвучки (загрузка при открытии)", language="ru", type="voice")],
             selected_voice="Все озвучки (загрузка при открытии)",
-            qualities=["1080p", "720p"],
+            qualities=["в плеере"],
             max_quality=1080,
         )
 

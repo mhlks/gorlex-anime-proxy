@@ -274,17 +274,21 @@ export function UniversalPlayer({
         </div>
 
         <div className="quality-badges">
-          {currentEp.qualities.map((q) => (
-            <button
-              key={q.label}
-              type="button"
-              className={`q-pill ${selectedQuality === q.label ? "active" : ""}`}
-              style={{ cursor: "pointer" }}
-              onClick={() => setSelectedQuality(q.label)}
-            >
-              {q.label}
-            </button>
-          ))}
+          {!isIframe && currentEp.qualities.length > 0 ? (
+            currentEp.qualities.map((q) => (
+              <button
+                key={q.label}
+                type="button"
+                className={`q-pill ${selectedQuality === q.label ? "active" : ""}`}
+                style={{ cursor: "pointer" }}
+                onClick={() => setSelectedQuality(q.label)}
+              >
+                {q.label}
+              </button>
+            ))
+          ) : (
+            <span className="q-pill quality-info-pill">{t.qualityInPlayer}</span>
+          )}
         </div>
       </div>
 

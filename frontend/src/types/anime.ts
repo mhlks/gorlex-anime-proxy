@@ -1,5 +1,11 @@
 export type StreamKind = "hls" | "mp4" | "iframe";
 export type ServerStatus = "online" | "degraded" | "offline" | "requires_token";
+export type SeasonalTheme = "none" | "winter" | "halloween" | "summer";
+
+export interface SeasonalConfig {
+  enabled: boolean;
+  theme: SeasonalTheme;
+}
 
 export interface ThemeConfig {
   background: string;
@@ -24,6 +30,7 @@ export interface BrandingConfig {
 export interface BrandingResponse {
   branding: BrandingConfig;
   theme: ThemeConfig;
+  seasonal?: SeasonalConfig;
 }
 
 export interface QualityOption {

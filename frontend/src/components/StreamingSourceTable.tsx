@@ -164,11 +164,20 @@ export function StreamingSourceTable({
 
                   <td>
                     <div className="quality-badges">
-                      {offer.qualities.map((q) => (
-                        <span key={q} className="q-pill">
-                          {q}
-                        </span>
-                      ))}
+                      {offer.qualities.map((q) => {
+                        const displayQ =
+                          lang === "en"
+                            ? q
+                                .replace("до ", "up to ")
+                                .replace("(в плеере)", "(in-player)")
+                                .replace("в плеере", "in-player")
+                            : q;
+                        return (
+                          <span key={q} className="q-pill">
+                            {displayQ}
+                          </span>
+                        );
+                      })}
                     </div>
                   </td>
 

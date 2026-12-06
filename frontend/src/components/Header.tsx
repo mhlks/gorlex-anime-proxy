@@ -1,12 +1,17 @@
 import { Activity, ShieldCheck } from "lucide-react";
 import type { PingEntry } from "../hooks/useClientPing";
 import { TRANSLATIONS, type UiLang } from "../i18n/translations";
-import type { BrandingConfig, ProviderPingInfo } from "../types/anime";
+import type {
+  BrandingConfig,
+  ProviderPingInfo,
+  SeasonalTheme,
+} from "../types/anime";
 import { BrandLogo } from "./BrandLogo";
 import { TtySpinner } from "./TtySpinner";
 
 interface HeaderProps {
   branding: BrandingConfig;
+  season: SeasonalTheme;
   lang: UiLang;
   onToggleLang: () => void;
   providers: ProviderPingInfo[];
@@ -17,9 +22,11 @@ interface HeaderProps {
 }
 
 const GITHUB_URL = "https://github.com/mhlks/gorlex-anime-proxy";
+const GARLAND_BULB_COUNT = 22;
 
 export function Header({
   branding,
+  season,
   lang,
   onToggleLang,
   providers,
@@ -35,11 +42,37 @@ export function Header({
 
   return (
     <header className="site-header">
+      {season === "winter" && (
+        <div className="winter-garland" aria-hidden="true">
+          <svg
+            viewBox="0 0 1200 22"
+            preserveAspectRatio="none"
+            className="garland-wire"
+          >
+            <path
+              d="M0,2 Q60,18 120,2 T240,2 T360,2 T480,2 T600,2 T720,2 T840,2 T960,2 T1080,2 T1200,2"
+              fill="none"
+              stroke="rgba(242, 230, 234, 0.25)"
+              strokeWidth="1.5"
+            />
+          </svg>
+          <div className="garland-bulbs">
+            {Array.from({ length: GARLAND_BULB_COUNT }).map((_, i) => (
+              <span
+                key={i}
+                className={`garland-bulb bulb-${i % 4}`}
+                style={{ animationDelay: `${(i % 5) * 0.42}s` }}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+
       <div className="container">
         <div className="header-inner">
           <button type="button" className="brand-btn" onClick={onGoHome}>
             <div className="brand-logo-wrap">
-              <BrandLogo size={46} />
+              <BrandLogo size={46} season={season} />
             </div>
             <div>
               <div className="brand-title">{branding.name}</div>

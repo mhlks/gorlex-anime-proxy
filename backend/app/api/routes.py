@@ -34,7 +34,11 @@ async def health(request: Request) -> dict:
 @router.get("/branding", response_model=BrandingResponse)
 async def get_branding(request: Request) -> BrandingResponse:
     settings = request.app.state.settings
-    return BrandingResponse(branding=settings.branding, theme=settings.theme)
+    return BrandingResponse(
+        branding=settings.branding,
+        theme=settings.theme,
+        seasonal=settings.seasonal,
+    )
 
 
 @router.get("/ping", response_model=PingResponse)

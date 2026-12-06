@@ -9,7 +9,7 @@ import httpx
 
 from app.config import AppSettings
 from app.providers.base import BaseProvider, RawAnimeHit, normalize_title
-from app.schemas import EpisodeStream, QualityOption, StreamOffer, VoiceVariant
+from app.schemas import EpisodeStream, StreamOffer, VoiceVariant
 
 logger = logging.getLogger(__name__)
 
@@ -160,9 +160,7 @@ class KodikProvider(BaseProvider):
                             episode_number=ep_num,
                             title=f"Серия {ep_num}",
                             stream_type="iframe",
-                            qualities=[
-                                QualityOption(label=q_label, resolution=res, url=abs_ep)
-                            ],
+                            qualities=[],
                             default_url=abs_ep,
                             iframe_url=abs_ep,
                         )
@@ -177,9 +175,7 @@ class KodikProvider(BaseProvider):
                             episode_number=ep_num,
                             title=f"Серия {ep_num}",
                             stream_type="iframe",
-                            qualities=[
-                                QualityOption(label=q_label, resolution=res, url=ep_url)
-                            ],
+                            qualities=[],
                             default_url=ep_url,
                             iframe_url=ep_url,
                         )
@@ -190,11 +186,7 @@ class KodikProvider(BaseProvider):
         if not voices:
             return None
 
-        sorted_quals = sorted(
-            qualities_set or {"720p"},
-            key=lambda q: int(q.rstrip("p")) if q.rstrip("p").isdigit() else 0,
-            reverse=True,
-        )
+        sorted_quals = [f"до {max_res}p (в плеере)"]
         offer = StreamOffer(
             offer_id=f"kodik:{group_key}",
             provider_id=self.provider_id,

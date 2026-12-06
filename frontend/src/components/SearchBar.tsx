@@ -1,10 +1,11 @@
 import { Grid, Search, X } from "lucide-react";
 import type { FormEvent } from "react";
 import { TRANSLATIONS, type UiLang } from "../i18n/translations";
-import type { GenreItem } from "../types/anime";
+import type { GenreItem, SeasonalTheme } from "../types/anime";
 
 interface SearchBarProps {
   lang: UiLang;
+  season: SeasonalTheme;
   query: string;
   onQueryChange: (val: string) => void;
   onSubmit: (q?: string) => void;
@@ -35,6 +36,7 @@ const POPULAR_VOICES = [
 
 export function SearchBar({
   lang,
+  season,
   query,
   onQueryChange,
   onSubmit,
@@ -53,6 +55,7 @@ export function SearchBar({
   onOpenAllGenres,
 }: SearchBarProps) {
   const t = TRANSLATIONS[lang];
+  const isWinter = season === "winter";
 
   const handleForm = (e: FormEvent) => {
     e.preventDefault();
@@ -65,7 +68,18 @@ export function SearchBar({
     (minQuality !== null ? 1 : 0);
 
   return (
-    <section className="search-hero">
+    <section className={`search-hero ${isWinter ? "winter-snow-hero" : ""}`}>
+      {isWinter && (
+        <div className="winter-snow-cap" aria-hidden="true">
+          <svg viewBox="0 0 1000 18" preserveAspectRatio="none" className="snow-cap-svg">
+            <path
+              d="M0,0 L1000,0 L1000,7 C950,14 910,4 855,9 C800,15 745,5 690,10 C635,16 580,4 520,9 C460,14 405,4 345,10 C285,15 225,5 170,9 C110,14 55,5 0,8 Z"
+              fill="rgba(242, 230, 234, 0.85)"
+            />
+          </svg>
+        </div>
+      )}
+
       <div className="hero-top">
         <div>
           <h1 className="hero-title">{t.heroTitle}</h1>
@@ -74,7 +88,13 @@ export function SearchBar({
       </div>
 
       <form className="search-form" onSubmit={handleForm}>
-        <div className="search-input-wrap">
+        <div className={`search-input-wrap ${isWinter ? "winter-snow-input" : ""}`}>
+          {isWinter && (
+            <span className="winter-input-snow" aria-hidden="true">
+              <span className="flake f1">❄</span>
+              <span className="flake f2">✦</span>
+            </span>
+          )}
           <Search size={18} className="search-icon" />
           <input
             type="text"

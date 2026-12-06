@@ -358,6 +358,8 @@ a:hover {
 
 /* Search Hero */
 .search-hero {
+  position: relative;
+  overflow: hidden;
   background: linear-gradient(145deg, rgba(90, 61, 79, 0.65), rgba(63, 41, 54, 0.78));
   border: 1px solid rgba(242, 230, 234, 0.14);
   border-radius: 24px;
@@ -365,6 +367,119 @@ a:hover {
   box-shadow: 0 22px 50px rgba(20, 10, 16, 0.35);
   margin-bottom: 28px;
   backdrop-filter: blur(16px);
+}
+
+/* Winter seasonal styling (top garland, snow on search box) */
+.winter-garland {
+  position: relative;
+  width: 100%;
+  height: 18px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.garland-wire {
+  width: 100%;
+  height: 18px;
+  display: block;
+}
+
+.garland-bulbs {
+  position: absolute;
+  inset: 0 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding-top: 4px;
+}
+
+.garland-bulb {
+  width: 7px;
+  height: 10px;
+  border-radius: 50% 50% 60% 60%;
+  animation: garlandTwinkle 2.4s infinite ease-in-out;
+}
+
+.garland-bulb:nth-child(odd) {
+  margin-top: 3px;
+}
+
+.garland-bulb.bulb-0 {
+  background: #F2E6EA;
+  box-shadow: 0 0 8px rgba(242, 230, 234, 0.75);
+}
+.garland-bulb.bulb-1 {
+  background: #C98A9A;
+  box-shadow: 0 0 9px rgba(201, 138, 154, 0.85);
+}
+.garland-bulb.bulb-2 {
+  background: #F4C97A;
+  box-shadow: 0 0 9px rgba(244, 201, 122, 0.75);
+}
+.garland-bulb.bulb-3 {
+  background: #8BE0B0;
+  box-shadow: 0 0 8px rgba(139, 224, 176, 0.7);
+}
+
+@keyframes garlandTwinkle {
+  0%, 100% { opacity: 0.48; transform: scale(0.92); }
+  50% { opacity: 1; transform: scale(1.1); }
+}
+
+.winter-snow-hero {
+  border-top-color: rgba(242, 230, 234, 0.42);
+}
+
+.winter-snow-cap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 14px;
+  pointer-events: none;
+}
+
+.snow-cap-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.winter-snow-input .search-input {
+  border-top: 2px solid rgba(242, 230, 234, 0.55);
+  box-shadow: inset 0 3px 8px rgba(242, 230, 234, 0.14);
+}
+
+.winter-input-snow {
+  position: absolute;
+  top: -7px;
+  right: 46px;
+  display: inline-flex;
+  gap: 8px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.winter-input-snow .flake {
+  font-size: 11px;
+  color: rgba(242, 230, 234, 0.88);
+  text-shadow: 0 0 6px rgba(201, 138, 154, 0.65);
+  animation: snowFloat 3.2s infinite ease-in-out;
+}
+
+.winter-input-snow .flake.f2 {
+  font-size: 9px;
+  animation-delay: 1.4s;
+}
+
+@keyframes snowFloat {
+  0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0.75; }
+  50% { transform: translateY(2px) rotate(18deg); opacity: 1; }
+}
+
+.quality-info-pill {
+  color: var(--muted);
+  border-style: dashed;
 }
 
 .hero-top {

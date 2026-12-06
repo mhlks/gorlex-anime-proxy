@@ -4,10 +4,12 @@ import os
 import tomllib
 from functools import lru_cache
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, List, Literal, Optional
 
 from dotenv import load_dotenv
 from pydantic import BaseModel, Field
+
+SeasonalTheme = Literal["none", "winter", "halloween", "summer"]
 
 
 def _find_project_root() -> Path:
@@ -32,6 +34,11 @@ class ThemeConfig(BaseModel):
     surface: str = "#3F2936"
     surface_elevated: str = "#5A3D4F"
     border: str = "#704E63"
+
+
+class SeasonalConfig(BaseModel):
+    enabled: bool = True
+    theme: SeasonalTheme = "winter"
 
 
 class BrandingConfig(BaseModel):
@@ -85,6 +92,7 @@ class AppSettings(BaseModel):
 
     branding: BrandingConfig = Field(default_factory=BrandingConfig)
     theme: ThemeConfig = Field(default_factory=ThemeConfig)
+    seasonal: SeasonalConfig = Field(default_factory=SeasonalConfig)
     ranking: RankingConfig = Field(default_factory=RankingConfig)
     providers: Dict[str, ProviderConfig] = Field(default_factory=dict)
 
@@ -131,6 +139,14 @@ def get_settings() -> AppSettings:
     if os.getenv("THEME_ACCENT"):
         theme_raw["accent"] = os.environ["THEME_ACCENT"]
 
+    seasonal_raw = dict(raw.get("seasonal", {}))
+    if os.getenv("SEASONAL_ENABLED") is not None:
+        seasonal_raw["enabled"] = _parse_bool(os.getenv("SEASONAL_ENABLED"), True)
+    if os.getenv("SEASONAL_THEME"):
+        candidate_season = os.environ["SEASONAL_THEME"].strip().lower()
+        if candidate_season in {"none", "winter", "halloween", "summer"}:
+            seasonal_raw["theme"] = candidate_season
+
     ranking_raw = dict(raw.get("ranking", {}))
     providers_raw = {
         key: ProviderConfig(**cfg)
@@ -164,6 +180,7 @@ def get_settings() -> AppSettings:
         enable_demo_provider=enable_demo,
         branding=BrandingConfig(**branding_raw),
         theme=ThemeConfig(**theme_raw),
+        seasonal=SeasonalConfig(**seasonal_raw),
         ranking=RankingConfig(**ranking_raw),
         providers=providers_raw,
     )

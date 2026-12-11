@@ -109,8 +109,13 @@ def canonical_alias_key(title: Optional[str]) -> Optional[str]:
     return _alias_lookup().get(norm)
 
 
+_BRACKET_SEASON_PATTERNS = [
+    re.compile(r"[\[\(]\s*(?:тв|tv)\s*[-–—]?\s*(\d+)\s*[\]\)]", re.IGNORECASE),
+    re.compile(r"[\[\(]\s*(\d+)\s*(?:сезон|season|часть|part)\s*[\]\)]", re.IGNORECASE),
+    re.compile(r"[\[\(]\s*(?:сезон|season|часть|part)\s*[-–—]?\s*(\d+)\s*[\]\)]", re.IGNORECASE),
+]
 _SEASON_PATTERNS = [
-    re.compile(r"(?:сезон|season|part|часть|cour)\s*(\d+)", re.IGNORECASE),
+    re.compile(r"(?:сезон|season|part|часть|cour)\s*[-–—]?\s*(\d+)", re.IGNORECASE),
     re.compile(r"(\d+)(?:st|nd|rd|th)?\s*(?:сезон|season)", re.IGNORECASE),
     re.compile(r"\s(\d{1,2})\s*$"),
     re.compile(r"\s(ii|iii|iv|v)\s*$", re.IGNORECASE),
@@ -121,12 +126,26 @@ _ROMAN_MAP = {"ii": "2", "iii": "3", "iv": "4", "v": "5"}
 def extract_season_marker(value: Optional[str]) -> Optional[str]:
     if not value:
         return None
-    text = _BRACKET_RE.sub(" ", value.lower().replace("ё", "е")).strip()
+    normalized = value.lower().replace("ё", "е").strip()
+    for pat in _BRACKET_SEASON_PATTERNS:
+        m = pat.search(normalized)
+        if m:
+            num = m.group(1)
+            return None if num == "1" else num
+    text = _BRACKET_RE.sub(" ", normalized).strip()
+    # Strip trailing qualifier words (e.g. "Магическая битва 0 Фильм" -> "Магическая битва 0")
+    tokens = text.split()
+    while tokens and tokens[-1] in _QUALIFIER_WORDS:
+        tokens.pop()
+    text = " ".join(tokens)
     for pat in _SEASON_PATTERNS:
         m = pat.search(text)
         if m:
             raw = m.group(1).lower()
-            return _ROMAN_MAP.get(raw, raw)
+            resolved = _ROMAN_MAP.get(raw, raw)
+            if pat is _SEASON_PATTERNS[2] and len(resolved) == 4:
+                continue
+            return resolved
     return None
 
 

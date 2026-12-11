@@ -53,13 +53,8 @@ export function AllGenresPanel({
   return (
     <section className="glass-panel">
       <div className="genres-header-bar">
-        <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-          <button
-            type="button"
-            className="back-btn"
-            style={{ marginBottom: 0 }}
-            onClick={onApplyAndBack}
-          >
+        <div className="genres-header-left">
+          <button type="button" className="back-btn" onClick={onApplyAndBack}>
             <ArrowLeft size={15} />
             <span>
               {selectedGenres.length > 0
@@ -68,16 +63,14 @@ export function AllGenresPanel({
             </span>
           </button>
           <div>
-            <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800 }}>
+            <h2 className="genres-title">
               {t.allGenresTitle} ({genres.length})
             </h2>
-            <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 2 }}>
-              {t.allGenresSubtitle}
-            </div>
+            <div className="genres-subtitle">{t.allGenresSubtitle}</div>
           </div>
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+        <div className="genres-header-actions">
           <select
             className="select-pill"
             value={genreMode}
@@ -103,12 +96,11 @@ export function AllGenresPanel({
             </button>
           )}
 
-          <div className="search-input-wrap" style={{ maxWidth: 260, minWidth: 190 }}>
+          <div className="search-input-wrap genres-filter-wrap">
             <Search size={15} className="search-icon" />
             <input
               type="text"
-              className="search-input"
-              style={{ height: 40, fontSize: 13 }}
+              className="search-input genres-filter-input"
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
               placeholder={t.filterGenresPlaceholder}
@@ -123,9 +115,7 @@ export function AllGenresPanel({
             <h3 className="genre-category-title">
               <Tag size={14} color="var(--accent)" />
               <span>{grp.title}</span>
-              <span className="mono" style={{ fontSize: 11, color: "var(--muted)" }}>
-                ({grp.items.length})
-              </span>
+              <span className="mono genre-count">({grp.items.length})</span>
             </h3>
             <div className="genre-grid">
               {grp.items.map((g) => {
@@ -139,14 +129,7 @@ export function AllGenresPanel({
                     className={`genre-card-btn ${isActive ? "active" : ""}`}
                     onClick={() => onToggleGenre(g)}
                   >
-                    <span
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        gap: 6,
-                      }}
-                    >
+                    <span className="genre-card-inner">
                       <span>{g.title}</span>
                       {isActive && <Check size={14} />}
                     </span>

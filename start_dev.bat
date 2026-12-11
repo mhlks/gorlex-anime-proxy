@@ -64,9 +64,9 @@ if not exist "%ROOT_DIR%\frontend\node_modules" (
 )
 
 echo.
-echo [START] Launching FastAPI backend with console logging on http://127.0.0.1:8000 ...
+echo [START] Launching FastAPI backend with console logging on http://0.0.0.0:8000 .changeme..
 pushd "%ROOT_DIR%\backend"
-start "Gorlex API (FastAPI :8000)" cmd /k ".venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000 --log-level info"
+start "Gorlex API (FastAPI :8000)" cmd /k ".venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000 --log-level info"
 popd
 
 timeout /t 2 /nobreak >nul

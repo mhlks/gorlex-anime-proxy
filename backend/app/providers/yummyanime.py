@@ -165,15 +165,22 @@ class YummyAnimeProvider(BaseProvider):
             kind = type_obj.get("shortname") or type_obj.get("name") if isinstance(type_obj, dict) else None
             rel_data = vo.get("data") or {}
             rel_text = rel_data.get("text") if isinstance(rel_data, dict) else None
+            vo_index = rel_data.get("index") if isinstance(rel_data, dict) else None
+            status_obj = vo.get("anime_status") or {}
+            status_alias = status_obj.get("alias") if isinstance(status_obj, dict) else None
+            raw_year = vo.get("year")
+            year_int = int(raw_year) if raw_year and int(raw_year) > 0 else None
             results.append(
                 {
                     "anime_id": f"yummyanime:{vid}",
                     "ya_id": vid,
                     "season_number": idx,
-                    "title": vo.get("title") or f"Part {idx}",
-                    "year": vo.get("year"),
+                    "vo_index": int(vo_index) if vo_index is not None else idx - 1,
+                    "title": str(vo.get("title") or f"Part {idx}").strip(),
+                    "year": year_int,
                     "kind": str(kind) if kind else None,
                     "relation": str(rel_text) if rel_text else None,
+                    "status_alias": str(status_alias) if status_alias else None,
                 }
             )
         return results

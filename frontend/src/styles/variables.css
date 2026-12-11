@@ -1,0 +1,15 @@
+:root {
+  --bg: #4D3443;
+  --fg: #F2E6EA;
+  --accent: #C98A9A;
+  --surface: #3F2936;
+  --surface-elevated: #5A3D4F;
+  --border: #704E63;
+  --muted: rgba(242, 230, 234, 0.68);
+  --muted-soft: rgba(242, 230, 234, 0.45);
+  --ok: #8BE0B0;
+  --warn: #F4C97A;
+  --err: #F08A9B;
+  --font-sans: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}

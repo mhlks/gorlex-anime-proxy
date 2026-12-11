@@ -1,0 +1,153 @@
+.player-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+}
+
+.player-route-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.route-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 7px 13px;
+  border-radius: 12px;
+  background: rgba(45, 27, 38, 0.85);
+  border: 1px solid rgba(139, 224, 176, 0.32);
+  font-size: 12px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.route-pill svg {
+  flex-shrink: 0;
+}
+
+.route-client-word {
+  color: var(--fg);
+}
+
+.route-ping-ms {
+  color: var(--ok);
+}
+
+.route-origin-host {
+  color: var(--accent);
+}
+
+.route-origin-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.video-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #140b11;
+  border: 1px solid rgba(242, 230, 234, 0.14);
+}
+
+.video-el,
+.iframe-el {
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: block;
+  background: #0d070b;
+}
+
+.skip-btn {
+  position: absolute;
+  right: 16px;
+  bottom: 64px;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--accent);
+  background: rgba(45, 27, 38, 0.9);
+  color: var(--fg);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.skip-btn:hover {
+  background: var(--accent);
+  color: #281420;
+}
+
+.player-error-banner {
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(240, 138, 155, 0.14);
+  border: 1px solid rgba(240, 138, 155, 0.4);
+  font-size: 13px;
+}
+
+.player-controls-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+
+.player-controls-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.episodes-strip {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  max-height: 126px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.ep-btn {
+  min-width: 44px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(242, 230, 234, 0.14);
+  background: rgba(45, 27, 38, 0.65);
+  color: var(--fg);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.ep-btn:hover {
+  border-color: var(--accent);
+}
+
+.ep-btn.active {
+  background: var(--accent);
+  color: #291521;
+  border-color: var(--accent);
+}

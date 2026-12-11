@@ -1,7 +1,8 @@
 import { Layers, Play, Star } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { pickTitle, TRANSLATIONS, type UiLang } from "../i18n/translations";
 import type { AnimeSummary } from "../types/anime";
+import { AnimePoster } from "./AnimePoster";
 import { TtySpinner } from "./TtySpinner";
 
 interface AnimeGridProps {
@@ -12,24 +13,6 @@ interface AnimeGridProps {
   hasMore: boolean;
   onLoadMore: () => void;
   onSelect: (animeId: string) => void;
-}
-
-function Poster({ url, title }: { url?: string | null; title: string }) {
-  const [failed, setFailed] = useState(false);
-
-  if (!url || failed) {
-    return <div className="poster-fallback">{title}</div>;
-  }
-
-  return (
-    <img
-      src={url}
-      alt={title}
-      className="poster-img"
-      loading="lazy"
-      onError={() => setFailed(true)}
-    />
-  );
 }
 
 export function AnimeGrid({
@@ -88,7 +71,7 @@ export function AnimeGrid({
               onClick={() => onSelect(item.id)}
             >
               <div className="poster-box">
-                <Poster url={item.poster_url} title={primary} />
+                <AnimePoster url={item.poster_url} title={primary} lazy />
                 <div className="poster-overlay">
                   <div className="card-badges-top">
                     {item.rating ? (
@@ -131,7 +114,7 @@ export function AnimeGrid({
                   <span>
                     {[item.kind, item.year].filter(Boolean).join(" · ") || "Anime"}
                   </span>
-                  <span style={{ color: "var(--accent)", fontWeight: 700 }}>
+                  <span className="card-voices-count">
                     {item.voices_preview.length
                       ? `${item.voices_preview.length} ${t.voicesShort}`
                       : t.openLabel}
@@ -151,9 +134,7 @@ export function AnimeGrid({
               <span>{t.loadingMore}</span>
             </div>
           ) : (
-            <span style={{ fontSize: 12, color: "var(--muted)" }}>
-              {t.scrollHint}
-            </span>
+            <span className="scroll-hint">{t.scrollHint}</span>
           )}
         </div>
       )}

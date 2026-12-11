@@ -22,14 +22,15 @@
 
 ## 2. Поток работы интерфейса с API
 
-### 2.1. Инициализация приложения (`App.tsx`)
-При монтировании `App` параллельно выполняет:
-1. `GET /api/branding` → применяет CSS-переменные палитры (`--bg`, `--fg`, `--accent`, `--surface`, `--surface-elevated`, `--border`), сезонный стайлинг (`seasonal.enabled` + `seasonal.theme` через `data-season`), ставит `document.title`, инициализирует язык (`ru` / `en`, если не выбран в `localStorage`) и обновляет тематический SVG-фавикон (`updateThemedFavicon`).
-2. `GET /api/genres` → заполняет быстрые жанры (`featuredGenres`) и панель «Все жанры» (`AllGenresPanel`).
+### 2.1. Инициализация приложения (`App.tsx`, `useBranding.ts`, `useAnimeCatalog.ts`)
+При монтировании хуки `useBranding`, `useAnimeCatalog` и `App` параллельно выполняют:
+1. `GET /api/branding` (`useBranding`) → применяет CSS-переменные палитры (`applyThemeCss`: `--bg`, `--fg`, `--accent`, `--surface`, `--surface-elevated`, `--border`), сезонный стайлинг (`seasonal.enabled` + `seasonal.theme` через `data-season`), ставит `document.title`, инициализирует язык (`ru` / `en`, если не выбран в `localStorage`) и обновляет тематический SVG-фавикон (`updateThemedFavicon`).
+2. `GET /api/genres` (`useAnimeCatalog`) → заполняет быстрые жанры (`featuredGenres`) и панель «Все жанры» (`AllGenresPanel`).
 3. `refreshAllPings(false)` → получает список провайдеров с `GET /api/ping` и запускает браузерный замер RTT до каждого настроенного провайдера (`useClientPing`).
-4. `runSearch("")` → загружает первую страницу «Популярное».
+4. `runSearch("")` (`useAnimeCatalog`) → загружает первую страницу «Популярное».
 
 > **Важно:** провайдеры со статусом `requires_token` (например, `kodik` без `KODIK_API_TOKEN`) скрываются в `Header.tsx`.
+> **Адаптивность:** стили разбиты по модулям в `frontend/src/styles/`, а `responsive.css` адаптирует сетку каталога (2 колонки на мобильных), карточку тайтла в `AnimeDetailSidebar` (компактная шапка без огромной обложки), автоматически сворачивает панель пингов в `Header.tsx` при открытии тайтла и переводит `StreamingSourceTable` в сворачиваемый карточный вид без горизонтального переполнения.
 
 ### 2.2. Поиск, фильтры жанров и бесконечный скролл
 - **Мульти-выбор жанров:** выбранные жанры передаются в `GET /api/search` как `genre=slug1,slug2` вместе с `genre_mode=all` (совпадение по всем жанрам сразу) или `genre_mode=any` (любой из выбранных).

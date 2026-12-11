@@ -1,0 +1,330 @@
+/* Tablet & small desktop */
+@media (max-width: 960px) {
+  .workspace-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  /* Compact horizontal hero card so the cover does not fill the entire screen */
+  .detail-hero-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 12px;
+  }
+
+  .detail-poster-wrap {
+    width: 140px;
+    flex-shrink: 0;
+    margin-bottom: 0;
+  }
+
+  .detail-title {
+    font-size: 18px;
+  }
+}
+
+/* Mobile & narrow viewports */
+@media (max-width: 720px) {
+  .container {
+    padding: 0 14px;
+  }
+
+  .main-content {
+    padding: 18px 0 40px;
+  }
+
+  .glass-panel {
+    padding: 15px;
+    border-radius: 18px;
+  }
+
+  /* Compact / collapsible provider ping bar on mobile */
+  .provider-bar {
+    padding: 8px 0 10px;
+    gap: 8px;
+  }
+
+  .provider-chips {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+
+  .provider-chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .provider-chip {
+    flex-shrink: 0;
+    font-size: 11px;
+    padding: 4px 8px;
+  }
+
+  .provider-bar.mobile-collapsed {
+    padding: 6px 0 8px;
+    flex-wrap: nowrap;
+  }
+
+  .provider-bar.mobile-collapsed .provider-mobile-summary {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+
+  .provider-bar.mobile-collapsed .provider-chips {
+    display: none;
+  }
+
+  .provider-bar.mobile-collapsed .ping-btn {
+    padding: 4px 10px;
+    font-size: 11px;
+    flex-shrink: 0;
+  }
+
+  .provider-bar:not(.mobile-collapsed) .provider-mobile-summary {
+    display: flex;
+    align-items: center;
+  }
+
+  /* Collapsible streaming source table on mobile */
+  .table-mobile-toggle {
+    display: inline-flex;
+  }
+
+  .table-desktop-subtitle {
+    display: none;
+  }
+
+  .table-mobile-active-summary {
+    display: inline;
+  }
+
+  .table-mobile-collapsed .table-head-bar {
+    margin-bottom: 0;
+  }
+
+  .table-mobile-collapsed .table-scroll,
+  .table-mobile-collapsed .ping-btn {
+    display: none;
+  }
+
+  /* Responsive card layout for streaming sources table (prevents horizontal blowout) */
+  .table-scroll {
+    overflow-x: visible;
+  }
+
+  .stream-table,
+  .stream-table tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .stream-table thead {
+    display: none;
+  }
+
+  .stream-table tr.stream-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px 12px;
+    padding: 12px;
+    margin-bottom: 10px;
+    border-radius: 14px;
+    border: 1px solid rgba(242, 230, 234, 0.11);
+    background: rgba(45, 27, 38, 0.45);
+  }
+
+  .stream-table tr.stream-row:last-child {
+    margin-bottom: 0;
+  }
+
+  .stream-table tr.stream-row.active-row {
+    border-color: rgba(201, 138, 154, 0.55);
+    background: rgba(201, 138, 154, 0.16);
+  }
+
+  .stream-table td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0;
+    border-bottom: none;
+    min-width: 0;
+  }
+
+  .stream-table td[data-col="provider"] {
+    grid-column: 1 / -1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .stream-table td[data-col="ping"] {
+    justify-content: flex-start;
+  }
+
+  .stream-table td[data-col="episodes"] {
+    justify-content: flex-end;
+  }
+
+  .stream-table td[data-col="voice"] {
+    grid-column: 1 / -1;
+  }
+
+  .stream-table td[data-col="voice"] .select-pill {
+    width: 100%;
+  }
+
+  .stream-table td[data-col="quality"] {
+    min-width: 0;
+  }
+
+  .stream-table td[data-col="action"] {
+    justify-content: flex-end;
+  }
+
+  .genres-filter-wrap {
+    max-width: 100%;
+    min-width: 0;
+    width: 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  .header-inner {
+    padding: 10px 0;
+    gap: 10px;
+  }
+
+  .brand-title {
+    font-size: 17px;
+  }
+
+  .brand-sub {
+    font-size: 11px;
+  }
+
+  .direct-badge {
+    padding: 5px 10px;
+    font-size: 11px;
+  }
+
+  .search-hero {
+    padding: 18px 16px;
+    border-radius: 18px;
+    margin-bottom: 20px;
+  }
+
+  .search-form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .primary-btn {
+    width: 100%;
+    height: 44px;
+  }
+
+  .search-input {
+    height: 46px;
+    font-size: 14px;
+  }
+
+  .filter-group {
+    width: 100%;
+  }
+
+  .filter-group .select-pill {
+    flex: 1 1 140px;
+  }
+
+  /* 2-column compact grid so catalog covers are proportional on mobile */
+  .anime-grid,
+  .skeleton-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .anime-card {
+    border-radius: 15px;
+  }
+
+  .poster-overlay {
+    padding: 8px;
+  }
+
+  .badge {
+    padding: 3px 7px;
+    font-size: 10px;
+  }
+
+  .card-body {
+    padding: 10px 11px 12px;
+    gap: 4px;
+  }
+
+  .card-title {
+    font-size: 13px;
+  }
+
+  .card-orig,
+  .card-meta-row {
+    font-size: 11px;
+  }
+
+  .genre-grid {
+    grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+    gap: 8px;
+  }
+
+  .seasons-bar {
+    padding: 14px 15px;
+  }
+
+  .season-sub {
+    max-width: 165px;
+  }
+}
+
+@media (max-width: 480px) {
+  .detail-hero-row {
+    gap: 12px;
+  }
+
+  .detail-poster-wrap {
+    width: 108px;
+    border-radius: 12px;
+  }
+
+  .detail-title {
+    font-size: 16px;
+  }
+
+  .detail-orig {
+    font-size: 12px;
+    margin-bottom: 8px;
+  }
+
+  .detail-stats-row {
+    gap: 8px;
+    font-size: 11px;
+  }
+
+  .skip-btn {
+    right: 10px;
+    bottom: 50px;
+    padding: 6px 10px;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 340px) {
+  .anime-grid,
+  .skeleton-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

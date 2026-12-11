@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { PingEntry } from "../hooks/useClientPing";
 import { TRANSLATIONS, type UiLang } from "../i18n/translations";
 import type { EpisodeStream, StreamOffer } from "../types/anime";
+import { getHostname } from "../utils/text";
 
 interface UniversalPlayerProps {
   lang: UiLang;
@@ -13,14 +14,6 @@ interface UniversalPlayerProps {
   onSelectEpisode: (ep: number) => void;
   onVoiceChange: (offerId: string, voiceName: string) => void;
   pingEntry?: PingEntry;
-}
-
-function getHostname(url: string): string {
-  try {
-    return new URL(url).hostname;
-  } catch {
-    return url;
-  }
 }
 
 export function UniversalPlayer({
@@ -161,13 +154,13 @@ export function UniversalPlayer({
           <Radio size={14} color="var(--ok)" />
           <span>
             {t.directPath}{" "}
-            <strong style={{ color: "var(--fg)" }}>{t.clientWord}</strong>
+            <strong className="route-client-word">{t.clientWord}</strong>
             {" ──"}
-            <span className="mono" style={{ color: "var(--ok)" }}>
+            <span className="mono route-ping-ms">
               {pingMs !== null ? `${Math.round(pingMs)}ms` : "direct"}
             </span>
             {"──▶ "}
-            <strong style={{ color: "var(--accent)" }}>{originHost}</strong>
+            <strong className="route-origin-host">{originHost}</strong>
           </span>
         </div>
 
@@ -175,8 +168,7 @@ export function UniversalPlayer({
           href={offer.provider_url}
           target="_blank"
           rel="noreferrer"
-          className="quick-chip"
-          style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
+          className="quick-chip route-origin-link"
         >
           <ExternalLink size={12} />
           <span>{t.originLink}</span>
@@ -217,8 +209,8 @@ export function UniversalPlayer({
                   if (videoRef.current) videoRef.current.currentTime = skipOp[1];
                 }}
               >
-                <FastForward size={13} style={{ marginRight: 5 }} />
-                {t.skipOpening}
+                <FastForward size={13} />
+                <span>{t.skipOpening}</span>
               </button>
             )}
             {showSkipEd && skipEd && (
@@ -229,31 +221,18 @@ export function UniversalPlayer({
                   if (videoRef.current) videoRef.current.currentTime = skipEd[1];
                 }}
               >
-                <FastForward size={13} style={{ marginRight: 5 }} />
-                {t.skipEnding}
+                <FastForward size={13} />
+                <span>{t.skipEnding}</span>
               </button>
             )}
           </>
         )}
       </div>
 
-      {playerError && (
-        <div
-          style={{
-            marginTop: 10,
-            padding: "10px 14px",
-            borderRadius: 12,
-            background: "rgba(240, 138, 155, 0.14)",
-            border: "1px solid rgba(240, 138, 155, 0.4)",
-            fontSize: 13,
-          }}
-        >
-          {playerError}
-        </div>
-      )}
+      {playerError && <div className="player-error-banner">{playerError}</div>}
 
       <div className="player-controls-bar">
-        <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+        <div className="player-controls-meta">
           <Tv size={16} color="var(--accent)" />
           <strong>
             {offer.provider_name} · {t.episodeWord} {currentEp.episode_number}
@@ -279,8 +258,9 @@ export function UniversalPlayer({
               <button
                 key={q.label}
                 type="button"
-                className={`q-pill ${selectedQuality === q.label ? "active" : ""}`}
-                style={{ cursor: "pointer" }}
+                className={`q-pill q-pill-btn ${
+                  selectedQuality === q.label ? "active" : ""
+                }`}
                 onClick={() => setSelectedQuality(q.label)}
               >
                 {q.label}

@@ -1,4 +1,6 @@
-import { Activity, ShieldCheck } from "lucide-react";
+import { Activity, ChevronDown, ChevronUp, ShieldCheck } from "lucide-react";
+import { useEffect, useState } from "react";
+import { GITHUB_URL } from "../constants/defaults";
 import type { PingEntry } from "../hooks/useClientPing";
 import { TRANSLATIONS, type UiLang } from "../i18n/translations";
 import type {
@@ -8,6 +10,7 @@ import type {
 } from "../types/anime";
 import { BrandLogo } from "./BrandLogo";
 import { TtySpinner } from "./TtySpinner";
+import { WinterGarland } from "./WinterGarland";
 
 interface HeaderProps {
   branding: BrandingConfig;
@@ -17,12 +20,10 @@ interface HeaderProps {
   providers: ProviderPingInfo[];
   clientPings: Record<string, PingEntry>;
   isProbing: boolean;
+  isDetailView?: boolean;
   onRefreshPing: () => void;
   onGoHome: () => void;
 }
-
-const GITHUB_URL = "https://github.com/mhlks/gorlex-anime-proxy";
-const GARLAND_BULB_COUNT = 22;
 
 export function Header({
   branding,
@@ -32,41 +33,30 @@ export function Header({
   providers,
   clientPings,
   isProbing,
+  isDetailView = false,
   onRefreshPing,
   onGoHome,
 }: HeaderProps) {
   const t = TRANSLATIONS[lang];
+  const [mobileExpanded, setMobileExpanded] = useState(false);
+
+  // Auto-collapse the provider ping bar on mobile whenever a title is opened
+  useEffect(() => {
+    setMobileExpanded(false);
+  }, [isDetailView]);
+
   const visibleProviders = providers.filter((p) => p.status !== "requires_token");
   const tagline =
     lang === "en" ? branding.tagline_en || branding.tagline : branding.tagline;
 
+  const onlinePings = visibleProviders
+    .map((p) => clientPings[p.provider_id]?.rttMs ?? p.server_ping_ms)
+    .filter((v): v is number => v !== null && v !== undefined);
+  const bestPing = onlinePings.length ? Math.round(Math.min(...onlinePings)) : null;
+
   return (
     <header className="site-header">
-      {season === "winter" && (
-        <div className="winter-garland" aria-hidden="true">
-          <svg
-            viewBox="0 0 1200 22"
-            preserveAspectRatio="none"
-            className="garland-wire"
-          >
-            <path
-              d="M0,2 Q60,18 120,2 T240,2 T360,2 T480,2 T600,2 T720,2 T840,2 T960,2 T1080,2 T1200,2"
-              fill="none"
-              stroke="rgba(242, 230, 234, 0.25)"
-              strokeWidth="1.5"
-            />
-          </svg>
-          <div className="garland-bulbs">
-            {Array.from({ length: GARLAND_BULB_COUNT }).map((_, i) => (
-              <span
-                key={i}
-                className={`garland-bulb bulb-${i % 4}`}
-                style={{ animationDelay: `${(i % 5) * 0.42}s` }}
-              />
-            ))}
-          </div>
-        </div>
-      )}
+      {season === "winter" && <WinterGarland />}
 
       <div className="container">
         <div className="header-inner">
@@ -117,7 +107,31 @@ export function Header({
           </div>
         </div>
 
-        <div className="provider-bar">
+        <div
+          className={`provider-bar ${
+            isDetailView && !mobileExpanded ? "mobile-collapsed" : ""
+          }`}
+        >
+          <div className="provider-mobile-summary">
+            <button
+              type="button"
+              className="provider-summary-toggle"
+              onClick={() => setMobileExpanded((v) => !v)}
+              aria-expanded={mobileExpanded}
+            >
+              <span className="status-dot online" />
+              <span>
+                {t.pingsSummary} ({visibleProviders.length})
+              </span>
+              {bestPing !== null && (
+                <span className="mono provider-summary-ping">
+                  · {bestPing}ms
+                </span>
+              )}
+              {mobileExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+            </button>
+          </div>
+
           <div className="provider-chips">
             {visibleProviders.map((p, idx) => {
               const cp = clientPings[p.provider_id];
@@ -144,20 +158,13 @@ export function Header({
                   )}
                   <span>{p.display_name}</span>
                   {isPending && p.enabled && p.configured ? (
-                    <span className="mono" style={{ color: "var(--accent)", fontSize: 11 }}>
-                      ping...
-                    </span>
+                    <span className="mono provider-ping-pending">ping...</span>
                   ) : pingVal !== null ? (
-                    <span
-                      className="mono ping-num-fade"
-                      style={{ color: "var(--muted)", fontSize: 11 }}
-                    >
+                    <span className="mono ping-num-fade provider-ping-value">
                       {Math.round(pingVal)}ms{srcTag ? ` · ${srcTag}` : ""}
                     </span>
                   ) : (
-                    <span style={{ color: "var(--err)", fontSize: 11 }}>
-                      offline
-                    </span>
+                    <span className="provider-ping-offline">offline</span>
                   )}
                 </div>
               );

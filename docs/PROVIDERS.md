@@ -51,11 +51,13 @@
 Когда пользователь кликает по карточке (`GET /api/anime/{anime_id}`):
 1. Если `episodes_by_voice` ещё не загружен:
    - для `aniliberty:{rid}` вызывается `aniliberty.get_by_id(rid, client)` (приходят все серии и прямые `.m3u8`);
-   - для `yummyanime:{yid}` вызывается `yummyanime.fetch_player_offers(yid, client)` (плейсхолдер разворачивается в несколько отдельных строк `StreamOffer` — по одной на каждый реальный плеер: Kodik, CVH, Aksor, VK и т.д.).
-2. Одновременно подтягиваются связанные сезоны:
+   - для `yummyanime:{yid}` вызывается `yummyanime.fetch_player_offers(yid, client)` (плейсхолдер разворачивается в несколько отдельных строк `StreamOffer` — по одной на каждый реальный плеер: Kodik, CVH, Aksor и др.).
+   - Если `yummyanime` не попал в исходную выдачу поиска для данного тайтла (`ya_anime_ids` пуст), `_enrich_detail` делает точечный добор на `YummyAnime` по названию, году и маркеру сезона, чтобы подтянуть дополнительные плееры и полный граф франшизы.
+2. Одновременно подтягиваются связанные сезоны из всех доступных источников:
    - `aniliberty.fetch_franchise(rid, client)`
    - `yummyanime.fetch_viewing_order(yid, client)`
-   Найденные сезоны объединяются в `detail.seasons` (`SeasonInfo`), а их `al_id` / `ya_id` сохраняются в `_season_hints` для мгновенного переключения сезона без зависимости от внешних поисковиков.
+   - `shikimori.fetch_related(shiki_id, client)` (при наличии `shikimori_id` и отсутствии `ya_anime_ids`)
+   Алгоритм `build_franchise_seasons` (`backend/app/services/seasons.py`) объединяет списки от `AniLiberty` и `YummyAnime` (по `shiki_id`, типу, году, маркеру части `[ТВ-2]`/`Часть N` и сходству названий), отфильтровывает невышедшие анонсы (`year == 0` / `anons`), рекапы/компиляции, альтернативные истории и пре-ребутные OVA, сортирует строго хронологически и выставляет сквозную нумерацию `1..N`, сохраняя `_season_hints` для мгновенного переключения.
 3. Повторно снимаются/подставляются пинги и выполняется `rank_offers`, после чего результат сохраняется в кэш с флагом `enriched=True`.
 
 ---

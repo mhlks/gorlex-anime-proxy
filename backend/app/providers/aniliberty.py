@@ -143,6 +143,7 @@ class AniLibertyProvider(BaseProvider):
         if not isinstance(payload, list) or not payload:
             return []
 
+        _SEASON_ORDER = {"winter": 1, "spring": 2, "summer": 3, "autumn": 4}
         releases = payload[0].get("franchise_releases") or []
         results: List[Dict[str, Any]] = []
         for idx, item in enumerate(
@@ -157,16 +158,26 @@ class AniLibertyProvider(BaseProvider):
             shiki_id = str(shiki["id"]) if isinstance(shiki, dict) and shiki.get("id") else None
             type_obj = rel.get("type") or {}
             kind = type_obj.get("value") if isinstance(type_obj, dict) else None
+            season_obj = rel.get("season") or {}
+            season_val = (
+                str(season_obj.get("value") or "").lower()
+                if isinstance(season_obj, dict)
+                else ""
+            )
             results.append(
                 {
                     "anime_id": f"shiki:{shiki_id}" if shiki_id else f"aniliberty:{rid}",
                     "al_id": rid,
                     "shiki_id": shiki_id,
                     "season_number": idx,
-                    "title": name_obj.get("main") or name_obj.get("english") or f"Season {idx}",
+                    "sort_order": int(item.get("sort_order") or idx),
+                    "season_order": _SEASON_ORDER.get(season_val, 5),
+                    "title": (name_obj.get("main") or name_obj.get("english") or f"Season {idx}").strip(),
                     "title_en": name_obj.get("english"),
+                    "title_orig": name_obj.get("alternative") or name_obj.get("english"),
                     "year": rel.get("year"),
                     "kind": str(kind) if kind else None,
+                    "episodes_total": rel.get("episodes_total"),
                 }
             )
         return results

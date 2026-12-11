@@ -1,0 +1,15 @@
+.site-footer {
+  border-top: 1px solid rgba(242, 230, 234, 0.1);
+  background: rgba(45, 27, 38, 0.55);
+  padding: 16px 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}

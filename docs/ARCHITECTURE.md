@@ -42,8 +42,9 @@ gorlex-proxy-anime/
 │   │   │   └── title_aliases.json
 │   │   ├── providers/          # Адаптеры источников (BaseProvider и реализации)
 │   │   └── services/
-│   │       ├── aggregator.py   # Поиск, слияние, сезоны, жанры, TTL-кэш
+│   │       ├── aggregator.py   # Поиск, слияние, жанры, TTL-кэш, обогащение деталей
 │   │       ├── ping.py         # Серверная проверка доступности и fallback-пинг
+│   │       ├── seasons.py      # Склейка, фильтрация и хронологическая сортировка сезонов
 │   │       └── selector.py     # Взвешенный подбор оптимального сервера
 │   └── tests/test_api.py
 └── frontend/
@@ -52,14 +53,21 @@ gorlex-proxy-anime/
     ├── package.json
     ├── vite.config.ts          # Dev-прокси /api -> http://127.0.0.1:8000
     └── src/
-        ├── App.tsx             # Корневой state, тема, favicon, i18n, скролл
-        ├── index.css           # Тема #4D3443 / #F2E6EA / #C98A9A и анимации
+        ├── App.tsx             # Корневая сборка экранов и состояния приложения
+        ├── main.tsx            # Точка входа React
+        ├── index.css           # Агрегатор модульных таблиц стилей (./styles/*.css)
         ├── api/client.ts       # API-клиент и measureBrowserRtt()
-        ├── hooks/useClientPing.ts
+        ├── constants/defaults.ts # Значения по умолчанию, фильтры, параметры снежинок/гирлянды
+        ├── utils/              # theme.ts (CSS-переменные и favicon), text.ts (нормализация, хосты, пинг)
+        ├── hooks/              # useBranding.ts, useAnimeCatalog.ts, useClientPing.ts
         ├── i18n/translations.ts
         ├── types/anime.ts
-        └── components/         # Header, BrandLogo, TtySpinner, SearchBar, AllGenresPanel,
-                                # AnimeGrid, AnimeWorkspace, UniversalPlayer, StreamingSourceTable
+        ├── styles/             # Модульный CSS: variables, base, header, seasonal, search,
+        │                       # genres, grid, workspace, player, table, footer, responsive
+        └── components/         # Header, WinterGarland, WinterHeroEffects, BrandLogo, TtySpinner,
+                                # SearchBar, AllGenresPanel, AnimePoster, AnimeGrid,
+                                # AnimeDetailSidebar, SeasonsBar, AnimeWorkspace,
+                                # UniversalPlayer, StreamingSourceTable, Footer
 ```
 
 ---

@@ -35,6 +35,7 @@ from app.schemas import (
     StreamOffer,
 )
 from app.services.ping import PingService
+from app.services.seasons import build_franchise_seasons
 from app.services.selector import rank_offers
 
 logger = logging.getLogger(__name__)
@@ -70,12 +71,13 @@ class AnimeAggregator:
         self.ping_service = ping_service
         self.aniliberty = AniLibertyProvider(settings)
         self.yummyanime = YummyAnimeProvider(settings)
+        self.shikimori = ShikimoriProvider(settings)
         self.providers: List[BaseProvider] = [
             self.aniliberty,
             self.yummyanime,
             KodikProvider(settings),
             AllAnimeProvider(settings),
-            ShikimoriProvider(settings),
+            self.shikimori,
             JikanProvider(settings),
             DemoProvider(settings),
         ]
@@ -318,7 +320,15 @@ class AnimeAggregator:
 
         def _sort_key(s: AnimeSummary) -> tuple:
             has_real = any(p not in {"demo", "shikimori", "jikan"} for p in s.providers_matched)
-            return (1 if s.offers_count > 0 else 0, 1 if has_real else 0, s.rating or 0.0)
+            is_released = bool(s.year and s.year > 0 and (s.status or "").lower() not in {"анонс", "anons"})
+            has_playable = (s.total_episodes or 0) > 0
+            return (
+                1 if s.offers_count > 0 else 0,
+                1 if has_real else 0,
+                1 if is_released else 0,
+                1 if has_playable else 0,
+                s.rating or 0.0,
+            )
 
         summaries.sort(key=_sort_key, reverse=True)
 
@@ -393,6 +403,13 @@ class AnimeAggregator:
 
         al_seasons_raw: List[List[Dict]] = []
         ya_seasons_raw: List[List[Dict]] = []
+        shiki_related_raw: List[Dict] = []
+
+        detail_shiki_id: Optional[str] = None
+        if detail.id.startswith("shiki:"):
+            detail_shiki_id = detail.id.split(":", 1)[1]
+        elif self._season_hints.get(detail.id, {}).get("shiki_id"):
+            detail_shiki_id = self._season_hints[detail.id]["shiki_id"]
 
         if al_release_ids:
             async def _load_al_fr(rid: str = al_release_ids[0]) -> None:
@@ -409,17 +426,73 @@ class AnimeAggregator:
                     ya_seasons_raw.append(res)
 
             tasks.append(_load_ya_vo())
+        elif self.yummyanime.is_configured():
+            async def _fallback_ya_lookup() -> None:
+                search_q = detail.title.split(":", 1)[0].strip() or detail.title
+                ya_hits = await self.yummyanime.search(search_q, client, limit=8)
+                cur_marker = extract_season_marker(detail.title)
+                cur_keys = {
+                    normalize_title(s)
+                    for s in (detail.title, detail.title_orig, detail.title_en)
+                    if normalize_title(s)
+                }
+                matched_ya = None
+                for yh in ya_hits:
+                    if detail_shiki_id and yh.shikimori_id and yh.shikimori_id == detail_shiki_id:
+                        matched_ya = yh
+                        break
+                    yh_marker = extract_season_marker(yh.title)
+                    if cur_marker != yh_marker:
+                        continue
+                    if detail.year and yh.year and abs(detail.year - yh.year) > 1:
+                        continue
+                    yh_keys = {
+                        normalize_title(s)
+                        for s in (yh.title, yh.title_orig, yh.title_en, *yh.aliases)
+                        if normalize_title(s)
+                    }
+                    if titles_fuzzy_match(cur_keys, yh_keys):
+                        matched_ya = yh
+                        break
+                if matched_ya:
+                    ya_anime_ids.append(matched_ya.external_id)
+                    vo_res, player_offers = await asyncio.gather(
+                        self.yummyanime.fetch_viewing_order(matched_ya.external_id, client),
+                        self.yummyanime.fetch_player_offers(matched_ya.external_id, client),
+                    )
+                    if vo_res:
+                        ya_seasons_raw.append(vo_res)
+                    if player_offers:
+                        replace_map["__append_ya__"] = player_offers
+
+            tasks.append(_fallback_ya_lookup())
+
+        if detail_shiki_id and not ya_anime_ids:
+            async def _load_shiki_rel(sid: str = detail_shiki_id) -> None:
+                res = await self.shikimori.fetch_related(sid, client)
+                if res:
+                    shiki_related_raw.extend(res)
+
+            tasks.append(_load_shiki_rel())
 
         if tasks:
             await asyncio.gather(*tasks)
 
         if replace_map:
             new_offers: List[StreamOffer] = []
+            seen_oid: set[str] = {o.offer_id for o in detail.offers if o.offer_id not in replace_map}
             for offer in detail.offers:
                 if offer.offer_id in replace_map:
-                    new_offers.extend(replace_map[offer.offer_id])
+                    for rep in replace_map[offer.offer_id]:
+                        if rep.offer_id not in seen_oid:
+                            seen_oid.add(rep.offer_id)
+                            new_offers.append(rep)
                 else:
                     new_offers.append(offer)
+            for extra in replace_map.get("__append_ya__", []):
+                if extra.offer_id not in seen_oid:
+                    seen_oid.add(extra.offer_id)
+                    new_offers.append(extra)
 
             has_real_playable = any(
                 not o.provider_id.startswith("demo") and o.episodes_by_voice
@@ -434,41 +507,19 @@ class AnimeAggregator:
             detail.offers = ranked.ranked_offers
             detail.best_offer_id = ranked.best_offer_id
 
-        # Merge discovered seasons from AniLiberty franchise & YummyAnime viewing_order
-        raw_seasons = al_seasons_raw[0] if al_seasons_raw else (ya_seasons_raw[0] if ya_seasons_raw else [])
-        if len(raw_seasons) > 1:
-            ya_by_norm = {
-                normalize_title(item.get("title")): item
-                for sub in ya_seasons_raw
-                for item in sub
-            }
-            cur_norm = normalize_title(detail.title)
-            seasons_list: List[SeasonInfo] = []
-            for s in raw_seasons:
-                s_norm = normalize_title(s.get("title"))
-                ya_match = ya_by_norm.get(s_norm)
-                is_cur = (
-                    s["anime_id"] == detail.id
-                    or (s_norm and s_norm == cur_norm)
-                )
-                relation = (ya_match or s).get("relation")
-                self._season_hints[s["anime_id"]] = {
-                    "title": s.get("title"),
-                    "al_id": s.get("al_id"),
-                    "ya_id": (ya_match or s).get("ya_id"),
-                }
-                seasons_list.append(
-                    SeasonInfo(
-                        anime_id=detail.id if is_cur else s["anime_id"],
-                        season_number=int(s["season_number"]),
-                        title=str(s["title"]),
-                        title_en=s.get("title_en"),
-                        year=s.get("year"),
-                        kind=s.get("kind"),
-                        relation=relation,
-                        is_current=is_cur,
-                    )
-                )
+        # Merge, filter, and chronologically sort seasons across all providers
+        seasons_list, new_hints = build_franchise_seasons(
+            detail_id=detail.id,
+            detail_title=detail.title,
+            al_release_ids=al_release_ids,
+            ya_anime_ids=ya_anime_ids,
+            detail_shiki_id=detail_shiki_id,
+            al_seasons_raw=al_seasons_raw,
+            ya_seasons_raw=ya_seasons_raw,
+            shiki_related_raw=shiki_related_raw,
+        )
+        self._season_hints.update(new_hints)
+        if len(seasons_list) > 1:
             detail.seasons = seasons_list
 
         return detail

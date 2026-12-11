@@ -82,6 +82,9 @@ export const TRANSLATIONS = {
     seasonsTitle: "Сезоны и части",
     seasonWord: "Сезон",
     qualityInPlayer: "Качество: внутри плеера",
+    pingsSummary: "Пинги источников",
+    showList: "Показать",
+    hideList: "Свернуть",
   },
   en: {
     githubRepo: "GitHub repository",
@@ -164,6 +167,9 @@ export const TRANSLATIONS = {
     seasonsTitle: "Seasons & parts",
     seasonWord: "Season",
     qualityInPlayer: "Quality: in-player",
+    pingsSummary: "Provider pings",
+    showList: "Show",
+    hideList: "Collapse",
   },
 } as const;
 

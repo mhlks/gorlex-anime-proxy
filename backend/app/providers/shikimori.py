@@ -171,3 +171,48 @@ class ShikimoriProvider(BaseProvider):
             shikimori_id=str(item.get("id") or external_id),
             mal_id=str(item.get("id") or external_id),
         )
+
+    async def fetch_related(
+        self, shiki_id: str, client: httpx.AsyncClient
+    ) -> List[Dict[str, Any]]:
+        if not self.enabled or not shiki_id:
+            return []
+        try:
+            resp = await client.get(
+                f"{self.base_url}/animes/{shiki_id}/related",
+                headers=self._headers(),
+                timeout=4.0,
+            )
+            resp.raise_for_status()
+            rows = resp.json()
+        except Exception as exc:
+            logger.debug("Shikimori related failed (%s): %s", shiki_id, exc)
+            return []
+
+        if not isinstance(rows, list):
+            return []
+
+        results: List[Dict[str, Any]] = []
+        for item in rows:
+            anime = item.get("anime") if isinstance(item, dict) else None
+            if not isinstance(anime, dict) or not anime.get("id"):
+                continue
+            sid = str(anime["id"])
+            aired = anime.get("aired_on") or ""
+            year = int(aired[:4]) if len(aired) >= 4 and aired[:4].isdigit() else None
+            month = int(aired[5:7]) if len(aired) >= 7 and aired[5:7].isdigit() else 0
+            results.append(
+                {
+                    "anime_id": f"shiki:{sid}",
+                    "shiki_id": sid,
+                    "title": (anime.get("russian") or anime.get("name") or f"Anime #{sid}").strip(),
+                    "title_en": anime.get("name"),
+                    "year": year,
+                    "month": month,
+                    "aired_on": aired or None,
+                    "kind": anime.get("kind"),
+                    "relation": item.get("relation_russian") or item.get("relation"),
+                    "status_alias": anime.get("status"),
+                }
+            )
+        return results

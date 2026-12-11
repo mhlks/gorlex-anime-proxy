@@ -1,14 +1,11 @@
-import { ArrowLeft, Calendar, Film, Star } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "../api/client";
 import type { PingEntry } from "../hooks/useClientPing";
-import {
-  pickDescription,
-  pickTitle,
-  TRANSLATIONS,
-  type UiLang,
-} from "../i18n/translations";
+import { TRANSLATIONS, type UiLang } from "../i18n/translations";
 import type { AnimeDetail, StreamOffer } from "../types/anime";
+import { AnimeDetailSidebar } from "./AnimeDetailSidebar";
+import { SeasonsBar } from "./SeasonsBar";
 import { StreamingSourceTable } from "./StreamingSourceTable";
 import { UniversalPlayer } from "./UniversalPlayer";
 
@@ -51,7 +48,6 @@ export function AnimeWorkspace({
   const [voiceByOffer, setVoiceByOffer] = useState<Record<string, string>>({});
   const [selectedEpisode, setSelectedEpisode] = useState(1);
   const [selectionBanner, setSelectionBanner] = useState<string | null>(null);
-  const [posterFailed, setPosterFailed] = useState(false);
 
   const runHybridSelection = useCallback(
     async (loadedDetail: AnimeDetail) => {
@@ -93,7 +89,6 @@ export function AnimeWorkspace({
     let active = true;
     setLoading(true);
     setError(null);
-    setPosterFailed(false);
     setSelectedEpisode(1);
 
     api
@@ -154,9 +149,6 @@ export function AnimeWorkspace({
     );
   }
 
-  const { primary, secondary } = pickTitle(detail, lang);
-  const desc = pickDescription(detail, lang);
-
   return (
     <div>
       <button type="button" className="back-btn" onClick={onBack}>
@@ -165,119 +157,17 @@ export function AnimeWorkspace({
       </button>
 
       <div className="workspace-grid">
-        <aside className="glass-panel">
-          <div className="detail-poster-wrap">
-            {detail.poster_url && !posterFailed ? (
-              <img
-                src={detail.poster_url}
-                alt={primary}
-                className="poster-img"
-                onError={() => setPosterFailed(true)}
-              />
-            ) : (
-              <div className="poster-fallback">{primary}</div>
-            )}
-          </div>
-
-          <h2 className="detail-title">{primary}</h2>
-          {secondary && <div className="detail-orig">{secondary}</div>}
-
-          <div
-            style={{
-              display: "flex",
-              gap: 12,
-              flexWrap: "wrap",
-              fontSize: 12,
-              color: "var(--muted)",
-              marginBottom: 8,
-            }}
-          >
-            {detail.rating && (
-              <span
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 4,
-                  color: "#ffd584",
-                }}
-              >
-                <Star size={13} fill="#ffd584" />
-                {detail.rating.toFixed(1)}
-              </span>
-            )}
-            {detail.year && (
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-                <Calendar size={13} />
-                {detail.year}
-              </span>
-            )}
-            {detail.total_episodes && (
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-                <Film size={13} />
-                {detail.total_episodes} {t.epShort}
-              </span>
-            )}
-          </div>
-
-          {detail.genres.length > 0 && (
-            <div className="genre-list">
-              {detail.genres.map((g) => (
-                <span key={g} className="genre-tag">
-                  {g}
-                </span>
-              ))}
-            </div>
-          )}
-
-          {desc && <p className="detail-desc">{desc}</p>}
-        </aside>
+        <AnimeDetailSidebar lang={lang} detail={detail} />
 
         <div className="player-stack">
-          {detail.seasons && detail.seasons.length > 1 && (
-            <div className="glass-panel seasons-bar">
-              <div className="seasons-bar-title">
-                {t.seasonsTitle} ({detail.seasons.length})
-              </div>
-              <div className="seasons-chips">
-                {detail.seasons.map((s) => {
-                  const sTitle = lang === "en" ? s.title_en || s.title : s.title;
-                  return (
-                    <button
-                      key={s.anime_id + s.season_number}
-                      type="button"
-                      className={`season-btn ${s.is_current ? "active" : ""}`}
-                      title={sTitle}
-                      onClick={() => {
-                        if (!s.is_current) {
-                          onSelectSeason(s.anime_id);
-                        }
-                      }}
-                    >
-                      <span className="season-num">
-                        {t.seasonWord} {s.season_number}
-                      </span>
-                      <span className="season-sub">
-                        {sTitle}
-                        {s.year ? ` (${s.year})` : ""}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
+          <SeasonsBar
+            lang={lang}
+            seasons={detail.seasons || []}
+            onSelectSeason={onSelectSeason}
+          />
 
           {selectionBanner && (
-            <div
-              style={{
-                padding: "11px 16px",
-                borderRadius: 14,
-                background: "rgba(139, 224, 176, 0.12)",
-                border: "1px solid rgba(139, 224, 176, 0.3)",
-                fontSize: 13,
-                fontWeight: 600,
-              }}
-            >
+            <div className="auto-pick-banner">
               ✦ {t.autoPickPrefix}: {selectionBanner}
             </div>
           )}

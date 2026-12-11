@@ -1,7 +1,9 @@
-import { Activity, Award, Check, Play } from "lucide-react";
+import { Activity, Award, Check, ChevronDown, ChevronUp, Play } from "lucide-react";
+import { useState } from "react";
 import type { PingEntry } from "../hooks/useClientPing";
 import { TRANSLATIONS, type UiLang } from "../i18n/translations";
 import type { StreamOffer } from "../types/anime";
+import { getPingClass } from "../utils/text";
 import { TtySpinner } from "./TtySpinner";
 
 interface StreamingSourceTableProps {
@@ -16,13 +18,6 @@ interface StreamingSourceTableProps {
   onAutoSelectBest: () => void;
 }
 
-function getPingClass(ms: number | null): string {
-  if (ms === null) return "ping-bad";
-  if (ms < 120) return "ping-good";
-  if (ms < 300) return "ping-mid";
-  return "ping-bad";
-}
-
 export function StreamingSourceTable({
   lang,
   offers,
@@ -35,32 +30,57 @@ export function StreamingSourceTable({
   onAutoSelectBest,
 }: StreamingSourceTableProps) {
   const t = TRANSLATIONS[lang];
+  const [mobileExpanded, setMobileExpanded] = useState(false);
+
+  const activeOffer = offers.find((o) => o.offer_id === activeOfferId) || offers[0];
+  const activeEntry = activeOffer
+    ? pings[activeOffer.offer_id] || pings[activeOffer.provider_id]
+    : undefined;
+  const activePing = activeEntry?.rttMs ?? activeOffer?.server_ping_ms ?? null;
 
   return (
-    <div className="glass-panel">
+    <div className={`glass-panel ${!mobileExpanded ? "table-mobile-collapsed" : ""}`}>
       <div className="table-head-bar">
         <div>
-          <h3 style={{ margin: 0, fontSize: 17, fontWeight: 800 }}>
+          <h3 className="table-title">
             {t.allStreamingsTitle} ({offers.length})
           </h3>
-          <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 3 }}>
-            {t.allStreamingsSubtitle}
+          <div className="table-subtitle">
+            {activeOffer ? (
+              <span className="table-mobile-active-summary">
+                {activeOffer.provider_name}
+                {activePing !== null ? ` · ${Math.round(activePing)} ms` : ""}
+              </span>
+            ) : null}
+            <span className="table-desktop-subtitle">{t.allStreamingsSubtitle}</span>
           </div>
         </div>
 
-        <button
-          type="button"
-          className={`ping-btn ${isProbing ? "probing" : ""}`}
-          onClick={onAutoSelectBest}
-          disabled={isProbing}
-        >
-          {isProbing ? (
-            <TtySpinner size={13} color="var(--accent)" />
-          ) : (
-            <Activity size={13} />
-          )}
-          <span>{isProbing ? t.probingPing : t.recalcPing}</span>
-        </button>
+        <div className="table-head-actions">
+          <button
+            type="button"
+            className="table-mobile-toggle"
+            onClick={() => setMobileExpanded((v) => !v)}
+            aria-expanded={mobileExpanded}
+          >
+            <span>{mobileExpanded ? t.hideList : t.showList}</span>
+            {mobileExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+          </button>
+
+          <button
+            type="button"
+            className={`ping-btn ${isProbing ? "probing" : ""}`}
+            onClick={onAutoSelectBest}
+            disabled={isProbing}
+          >
+            {isProbing ? (
+              <TtySpinner size={13} color="var(--accent)" />
+            ) : (
+              <Activity size={13} />
+            )}
+            <span>{isProbing ? t.probingPing : t.recalcPing}</span>
+          </button>
+        </div>
       </div>
 
       <div className="table-scroll">
@@ -94,17 +114,9 @@ export function StreamingSourceTable({
                   key={offer.offer_id}
                   className={`stream-row ${isActive ? "active-row" : ""}`}
                 >
-                  <td>
-                    <div style={{ fontWeight: 700 }}>{offer.provider_name}</div>
-                    <div
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: 6,
-                        marginTop: 4,
-                        flexWrap: "wrap",
-                      }}
-                    >
+                  <td data-col="provider">
+                    <div className="provider-name">{offer.provider_name}</div>
+                    <div className="provider-tags">
                       <span className="q-pill">{offer.stream_type.toUpperCase()}</span>
                       {offer.is_recommended && (
                         <span
@@ -118,16 +130,14 @@ export function StreamingSourceTable({
                     </div>
                   </td>
 
-                  <td>
+                  <td data-col="ping">
                     {pingMs !== null ? (
                       <div>
                         <span className={`ping-value ${getPingClass(pingMs)}`}>
                           {Math.round(pingMs)} ms
                         </span>
                         {pingSource && (
-                          <div style={{ fontSize: 11, color: "var(--muted)" }}>
-                            {pingSource}
-                          </div>
+                          <div className="ping-source">{pingSource}</div>
                         )}
                       </div>
                     ) : (
@@ -135,16 +145,14 @@ export function StreamingSourceTable({
                     )}
                   </td>
 
-                  <td>
-                    <span className="mono" style={{ fontWeight: 600 }}>
+                  <td data-col="episodes">
+                    <span className="mono episodes-count">
                       {offer.episodes_count}
                     </span>{" "}
-                    <span style={{ color: "var(--muted)", fontSize: 12 }}>
-                      {t.epShort}
-                    </span>
+                    <span className="episodes-unit">{t.epShort}</span>
                   </td>
 
-                  <td>
+                  <td data-col="voice">
                     <select
                       className="select-pill"
                       value={currentVoice}
@@ -162,7 +170,7 @@ export function StreamingSourceTable({
                     </select>
                   </td>
 
-                  <td>
+                  <td data-col="quality">
                     <div className="quality-badges">
                       {offer.qualities.map((q) => {
                         const displayQ =
@@ -181,19 +189,19 @@ export function StreamingSourceTable({
                     </div>
                   </td>
 
-                  <td>
+                  <td data-col="action">
                     <button
                       type="button"
                       className={`select-offer-btn ${isActive ? "active" : ""}`}
                       onClick={() => onSelectOffer(offer.offer_id)}
                     >
                       {isActive ? (
-                        <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+                        <span className="offer-btn-content">
                           <Check size={13} />
                           {t.activeBtn}
                         </span>
                       ) : (
-                        <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+                        <span className="offer-btn-content">
                           <Play size={12} fill="currentColor" />
                           {t.watch}
                         </span>

@@ -1,0 +1,172 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
+}
+
+body {
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(201, 138, 154, 0.22), transparent 42%),
+    radial-gradient(circle at 88% 18%, rgba(242, 230, 234, 0.08), transparent 36%),
+    radial-gradient(circle at 50% 95%, rgba(44, 24, 37, 0.65), transparent 55%);
+  background-attachment: fixed;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--surface);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+}
+
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: clip;
+}
+
+.container {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.main-content {
+  flex: 1;
+  padding: 28px 0 56px;
+  min-width: 0;
+}
+
+.glass-panel {
+  min-width: 0;
+  max-width: 100%;
+  background: rgba(63, 41, 54, 0.8);
+  border: 1px solid rgba(242, 230, 234, 0.13);
+  border-radius: 22px;
+  padding: 20px;
+  backdrop-filter: blur(16px);
+  box-shadow: 0 18px 42px rgba(18, 9, 14, 0.34);
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+.tty-spinner {
+  display: inline-block;
+  width: 1.05em;
+  text-align: center;
+  line-height: 1;
+  vertical-align: middle;
+}
+
+.select-pill {
+  height: 34px;
+  max-width: 100%;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(242, 230, 234, 0.16);
+  background: rgba(45, 27, 38, 0.78);
+  color: var(--fg);
+  font-size: 12px;
+  font-weight: 600;
+  outline: none;
+  cursor: pointer;
+}
+
+.select-pill:focus {
+  border-color: var(--accent);
+}
+
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(242, 230, 234, 0.16);
+  background: rgba(63, 41, 54, 0.8);
+  color: var(--fg);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-bottom: 18px;
+  transition: all 0.16s ease;
+}
+
+.back-btn:hover {
+  border-color: var(--accent);
+  background: rgba(201, 138, 154, 0.18);
+}
+
+.empty-state {
+  text-align: center;
+  padding: 56px 20px;
+  border-radius: 20px;
+  border: 1px dashed rgba(242, 230, 234, 0.2);
+  color: var(--muted);
+}
+
+.spin {
+  animation: spinAnim 0.85s linear infinite;
+}
+
+@keyframes fadeInSoft {
+  from { opacity: 0; transform: translateY(2px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes spinAnim {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes dotWave {
+  0%, 100% { transform: translateY(0); opacity: 0.45; }
+  50% { transform: translateY(-3px); opacity: 1; }
+}
+
+@keyframes skeletonShimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
